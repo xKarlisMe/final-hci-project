@@ -1,0 +1,20 @@
+﻿<!doctype html>
+<!-- Root entry point for the prototype. Redirects to the homepage while preserving the query string and fragment. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DFA Passport Appointment System</title>
+  <!-- Resolve the homepage relative to this file for local and hosted use. -->
+  <script>
+    const destination = new URL('pages/homepage/index.html', window.location.href);
+    destination.search = window.location.search;
+    destination.hash = window.location.hash;
+    window.location.replace(destination.href);
+  </script>
+</head>
+<body>
+  <!-- Provide a direct link if automatic navigation is unavailable. -->
+  <p><a href="pages/homepage/index.html">Open the DFA Passport Appointment System</a></p>
+</body>
+</html>

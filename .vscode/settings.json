@@ -1,0 +1,5 @@
+// VS Code workspace settings for the prototype. Configures editor warnings for the project checkout.
+{
+    // Suppress VS Code's warning when Git reports a large number of changes.
+    "git.ignoreLimitWarning": true
+}

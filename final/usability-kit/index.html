@@ -1,0 +1,417 @@
+<!doctype html>
+<!-- Deliverable 3 — Usability Testing Dataset & Metric Summary.
+     Moderator tool: protocol + script, per-task logger with stopwatch, SUS form, automatic metrics,
+     Midterm-vs-Final comparison matrix, CSV/JSON export, and a print layout for the PDF report.
+     Data is stored only in this browser (localStorage). Export JSON to back up or merge. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Usability Testing Dataset &amp; Metric Summary — DFA Passport Mobile Prototype</title>
+<style>
+  @font-face { font-family: Inter; src: url("../../assets/fonts/Inter.ttf"); font-weight: 100 900; }
+  :root { --navy:#103a67; --blue:#185d9d; --ink:#172f50; --muted:#44566c; --line:#d4e0eb; --soft:#eef4fa; --ok:#1e6b3a; --okbg:#d6f0dd; --bad:#b3261e; --badbg:#f9dedc; --ai:#6750a4; --aibg:#ebe3fb; --focus:#9a3412; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 Inter, system-ui, sans-serif; color: var(--ink); background: #f6f9fc; }
+  header.app { background: var(--navy); color: #fff; padding: 16px 24px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+  header.app h1 { font-size: 18px; margin: 0; font-weight: 600; }
+  header.app p { margin: 2px 0 0; color: #dbe6f2; font-size: 13px; }
+  nav.tabs { display: flex; gap: 4px; flex-wrap: wrap; }
+  nav.tabs button { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.35); border-radius: 999px; padding: 0 16px; min-height: 44px; font: inherit; font-weight: 500; cursor: pointer; }
+  nav.tabs button[aria-selected=true] { background: #fff; color: var(--navy); }
+  main { max-width: 1120px; margin: 0 auto; padding: 24px; }
+  section.tab { display: none; } section.tab.on { display: block; }
+  h2 { font-size: 22px; margin: 8px 0 12px; } h3 { font-size: 17px; margin: 24px 0 8px; } h4 { margin: 16px 0 6px; font-size: 15px; }
+  p, li { color: var(--muted); } strong { color: var(--ink); }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 16px 20px; margin: 12px 0; }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+  table { width: 100%; border-collapse: collapse; background: #fff; font-size: 14px; }
+  th, td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--soft); font-weight: 600; color: var(--ink); }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  button.b, select, input, textarea { font: inherit; min-height: 44px; border-radius: 8px; border: 1px solid #8796a8; padding: 0 12px; background: #fff; color: var(--ink); }
+  textarea { padding: 8px 12px; width: 100%; min-height: 64px; }
+  button.b { cursor: pointer; font-weight: 500; }
+  button.p { background: var(--blue); color: #fff; border-color: var(--blue); }
+  button.d { color: var(--bad); border-color: var(--bad); }
+  button.small { min-height: 36px; padding: 0 10px; font-size: 13px; }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+  label.f { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: var(--ink); }
+  .pill { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--soft); color: var(--ink); }
+  .pill.ok { background: var(--okbg); color: var(--ok); } .pill.bad { background: var(--badbg); color: var(--bad); } .pill.ai { background: var(--aibg); color: var(--ai); }
+  .timer { font: 600 40px/1 ui-monospace, Consolas, monospace; min-width: 140px; font-variant-numeric: tabular-nums; }
+  .task { border-left: 0; }
+  .task .head { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .seg { display: inline-flex; border: 1px solid #8796a8; border-radius: 999px; overflow: hidden; }
+  .seg label { display: flex; align-items: center; gap: 6px; padding: 0 14px; min-height: 44px; cursor: pointer; border-left: 1px solid #8796a8; font-size: 14px; }
+  .seg label:first-child { border-left: 0; }
+  .seg input { accent-color: var(--blue); width: 18px; height: 18px; }
+  .stepper { display: inline-flex; align-items: center; gap: 8px; }
+  .stepper output { min-width: 28px; text-align: center; font-weight: 700; font-size: 20px; }
+  .sus td:first-child { width: 48%; }
+  .sus input[type=radio] { width: 22px; height: 22px; accent-color: var(--blue); }
+  .sus td.c { text-align: center; }
+  .kpi { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+  .kpi .card { margin: 0; } .kpi .v { font-size: 28px; font-weight: 700; } .kpi .l { font-size: 13px; color: var(--muted); }
+  .muted { color: var(--muted); font-size: 13px; }
+  .note { background: #fff8e6; border: 1px solid #f0d9a8; border-radius: 8px; padding: 10px 14px; font-size: 14px; color: #5a3d00; }
+  .print-only { display: none; }
+  @media print {
+    @page { size: A4; margin: 14mm 12mm; }
+    body { background: #fff; font-size: 11px; }
+    header.app, .no-print, nav.tabs { display: none !important; }
+    .print-only { display: block; }
+    main { padding: 0; max-width: none; }
+    section.tab { display: block !important; break-before: page; }
+    section.tab#t-protocol { break-before: auto; }
+    section#t-logger, section#t-sus-form { display: none !important; }
+    .card { break-inside: avoid; border-color: #c9d5e1; }
+    table { font-size: 10px; } th, td { padding: 4px 6px; }
+    h2 { font-size: 16px; } h3 { font-size: 13px; }
+    textarea { border: 0; padding: 0; min-height: 0; resize: none; overflow: visible; }
+  }
+</style>
+</head>
+<body>
+<header class="app">
+  <div><h1>Usability Testing Kit — DFA Passport Mobile Prototype</h1><p>IT 114 Final Project · Deliverable 3 · Data stays in this browser</p></div>
+  <nav class="tabs" role="tablist" aria-label="Kit sections">
+    <button role="tab" data-t="t-protocol" aria-selected="true">1 Protocol</button>
+    <button role="tab" data-t="t-logger" aria-selected="false">2 Logger</button>
+    <button role="tab" data-t="t-sus-form" aria-selected="false">3 SUS</button>
+    <button role="tab" data-t="t-results" aria-selected="false">4 Results</button>
+    <button role="tab" data-t="t-data" aria-selected="false">5 Data</button>
+  </nav>
+</header>
+<main>
+<div class="print-only">
+  <h1 style="font-size:20px;margin:0">Usability Testing Dataset &amp; Metric Summary</h1>
+  <p style="margin:2px 0 12px">DFA Passport Appointment — High-Fidelity Mobile Prototype (IT 114 Final Project) · <span id="p-team"></span> · Generated <span id="p-date"></span></p>
+</div>
+
+<!-- ======================================================= PROTOCOL -->
+<section class="tab on" id="t-protocol" role="tabpanel">
+  <h2>1. Test protocol</h2>
+  <div class="grid2">
+    <div class="card">
+      <h4>Objective</h4>
+      <p>Measure whether the Final mobile prototype (Material Design 3 + AI assistant) improves task completion, speed, errors and perceived usability over the Midterm responsive web prototype for the same core passport tasks.</p>
+      <h4>Design</h4>
+      <p><strong>Within-subjects, counterbalanced.</strong> Each participant completes the core tasks on both versions. Odd-numbered participants start with the Midterm web prototype, even-numbered with the Final mobile prototype, to offset learning effects. T4 (AI) runs on the Final prototype only.</p>
+      <h4>Participants (minimum 5)</h4>
+      <p>Adults 18+ who have applied for, or plan to apply for, a Philippine passport; a mix of first-time and renewal applicants; at least one participant aged 40+ and one who rarely uses booking apps. No team members.</p>
+    </div>
+    <div class="card">
+      <h4>Setup</h4>
+      <ul>
+        <li><strong>Device:</strong> participant's own phone (Android preferred) or a team phone, in a mobile browser. Midterm: open the Midterm site URL. Final: open the hosted prototype URL (see README).</li>
+        <li>Before each participant, tap <em>Profile → Reset demo data</em> in the Final prototype so everyone starts from the same state.</li>
+        <li>Moderator logs on a laptop with this kit (Logger tab). A note-taker records quotes.</li>
+        <li>Session length: about 25 minutes. Moderated, in person or over video call with screen share.</li>
+      </ul>
+      <h4>Metrics &amp; targets</h4>
+      <table><tr><th>Metric</th><th>Definition</th><th>Target</th></tr>
+        <tr><td>Task Completion Rate</td><td>Tasks completed without critical assistance ÷ attempts</td><td>≥ 90%</td></tr>
+        <tr><td>Time-on-Task</td><td>Seconds from "start" to completion (completed attempts)</td><td>≤ expected time</td></tr>
+        <tr><td>Error rate</td><td>Wrong navigation, invalid input, or misunderstanding — per attempt</td><td>≤ 1 per task</td></tr>
+        <tr><td>SUS</td><td>Standard 10-item System Usability Scale, 0–100</td><td>&gt; 78.0</td></tr>
+        <tr><td>WCAG 2.2 AA</td><td>Automated contrast &amp; target-size scan</td><td>0 violations</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <h3>Tasks</h3>
+  <table id="task-table"></table>
+
+  <h3>What counts as an error</h3>
+  <div class="card"><ul>
+    <li><strong>Navigation error:</strong> opens a screen or menu not on the path to the goal, or uses Back to recover.</li>
+    <li><strong>Input error:</strong> submits a form that shows a validation message (each submit counts once).</li>
+    <li><strong>Misunderstanding:</strong> says or does something showing a wrong mental model (e.g. thinks the AI already booked the slot).</li>
+    <li><strong>Outcome:</strong> <em>Success</em> = done alone. <em>Success with hint</em> = one non-critical hint ("you can scroll") — still counts as completed. <em>Fail</em> = gave up, wrong end state, more than 3× expected time, or needed a critical hint that reveals the answer.</li>
+  </ul></div>
+
+  <h3>Moderator script</h3>
+  <div class="card">
+    <h4>Welcome (2 min)</h4>
+    <p>"Thanks for helping us. We're testing the app, not you — there are no wrong answers. Please think aloud: say what you're looking for and what you expect to happen. I can't help during tasks, but you can stop at any time. Everything you enter is fake sample data. With your permission, I'll take notes and time each task. Is that OK?" → Record verbal consent in the Logger.</p>
+    <h4>Background (2 min)</h4>
+    <p>"Have you applied for a passport before? Which phone do you use? How often do you book appointments online?"</p>
+    <h4>Scenario</h4>
+    <p>"Imagine you are <strong>Maria Clara Santos</strong>. Your passport expires next April. You also booked an appointment for your brother <strong>Jose Santos</strong> on December 9 that he no longer needs."
+      For the Midterm site give the card: <em>Appointment code OCA-7Q2K-1194 · email maria.santos@example.com · mobile 09171234567 · birthdate 18 Mar 1994</em>.</p>
+    <h4>Tasks (≈15 min)</h4>
+    <p>Read each task aloud exactly as written in the table, hand over the phone, say "start" and start the timer. Stop when the participant reaches the success screen or says they're done. Don't explain the UI. After each task ask: "How easy or hard was that, 1 to 7?" (note it).</p>
+    <h4>After the tasks (5 min)</h4>
+    <p>Give the SUS questionnaire for each version they used (SUS tab) and, for the Final version, the three AI transparency questions. Then ask: "What was most confusing? What did you like? Did you trust the assistant's answers — why?"</p>
+    <h4>Close</h4><p>"Thank you! Your feedback goes straight into the next version."</p>
+  </div>
+</section>
+
+<!-- ======================================================= LOGGER -->
+<section class="tab" id="t-logger" role="tabpanel">
+  <h2>2. Session logger</h2>
+  <div class="card">
+    <div class="row">
+      <label class="f">Participant<select id="lg-p"></select></label>
+      <button class="b" id="add-p">+ Add participant</button>
+      <label class="f">Version tested<select id="lg-c"><option value="midterm">Midterm baseline (web)</option><option value="final">Final mobile prototype</option></select></label>
+    </div>
+    <div id="p-edit" class="row" style="margin-top:12px"></div>
+  </div>
+  <div id="task-cards"></div>
+  <h3>Logged attempts</h3>
+  <div id="attempts"></div>
+</section>
+
+<!-- ======================================================= SUS -->
+<section class="tab" id="t-sus-form" role="tabpanel">
+  <h2>3. System Usability Scale (SUS)</h2>
+  <p>Read each statement aloud or let the participant tap. 1 = strongly disagree, 5 = strongly agree. Fill one form per participant per version.</p>
+  <div class="card row">
+    <label class="f">Participant<select id="sus-p"></select></label>
+    <label class="f">Version<select id="sus-c"><option value="midterm">Midterm baseline (web)</option><option value="final">Final mobile prototype</option></select></label>
+    <span id="sus-live" class="pill"></span>
+  </div>
+  <table class="sus" id="sus-table"></table>
+  <div id="ai-q"></div>
+  <div class="row" style="margin-top:12px"><button class="b p" id="sus-save">Save SUS</button><span id="sus-msg" class="muted" role="status"></span></div>
+</section>
+
+<!-- ======================================================= RESULTS -->
+<section class="tab" id="t-results" role="tabpanel">
+  <h2>4. Results &amp; Metric Comparison Matrix</h2>
+  <div id="res-warn"></div>
+  <div class="kpi" id="kpis"></div>
+  <h3>Metric Comparison Matrix (Midterm static benchmark → Final mobile prototype)</h3>
+  <table id="matrix"></table>
+  <h3>Per-task breakdown</h3>
+  <table id="pertask"></table>
+  <h3>SUS by participant</h3>
+  <table id="sustable"></table>
+  <h3>AI transparency questions (Final only)</h3>
+  <table id="aitable"></table>
+  <h3>Key findings &amp; iteration log</h3>
+  <p class="muted no-print">Write what you observed and what you changed. These notes print in the report and feed the slide deck.</p>
+  <table id="findings"></table>
+  <div class="row no-print" style="margin-top:8px"><button class="b" id="add-find">+ Add finding</button></div>
+</section>
+
+<!-- ======================================================= DATA -->
+<section class="tab" id="t-data" role="tabpanel">
+  <h2>5. Raw data logs</h2>
+  <div class="row no-print card">
+    <button class="b p" id="print">Print / Save report as PDF</button>
+    <button class="b" id="exp-json">Export JSON backup</button>
+    <label class="b" style="display:inline-flex;align-items:center;cursor:pointer">Import JSON…<input type="file" id="imp-json" accept=".json" hidden></label>
+    <button class="b" id="exp-csv">Export attempts CSV</button>
+    <button class="b" id="exp-js">Export results.js for slide deck</button>
+    <button class="b d" id="wipe">Delete all data</button>
+  </div>
+  <p class="muted no-print">For the slide deck: save the exported <code>results.js</code> into <code>final/data/</code>, then rebuild the deck PDF (see README).</p>
+  <h3>Participants</h3><table id="raw-p"></table>
+  <h3>Task attempts</h3><table id="raw-a"></table>
+  <h3>SUS responses (raw 1–5)</h3><table id="raw-s"></table>
+  <h3>Automated WCAG 2.2 AA scan</h3>
+  <div class="card">
+    <p>Automated scan with headless Chrome over every Midterm page (33 pages, 390 px wide) and 42 Final prototype states (light + dark themes, 412 px wide). Checks text contrast (4.5:1, 3:1 for large text) and the size of every interactive target. Inactive (disabled) controls are exempt per WCAG 1.4.3. Raw output: <code>final/data/wcag-scan.json</code>.</p>
+    <table id="wcag"></table>
+  </div>
+</section>
+</main>
+
+<script>
+'use strict';
+const KEY = 'dfa-usability-kit-v1';
+const TASKS = [
+  { id: 'T1', name: 'Book an appointment', text: 'Book a passport renewal appointment for yourself at DFA Iloilo on the earliest available date and pay with e-wallet.', success: 'Confirmation screen with a reference code is shown.', expected: 120, midterm: 'Home → Book → Terms → Individual → Site → Date/time → Personal → Family → Application → Contact → Review → Consent → Merchant → Confirmation (14 steps)', final: 'Home → Book (FAB or AI card) → Office → Date & time → Applicant (optional AI autofill) → Review & consent → Payment sheet → Confirmed (4 steps)' },
+  { id: 'T2', name: 'Cancel an appointment', text: 'Your brother Jose no longer needs his December 9 appointment. Cancel it.', success: 'Appointment shows as Cancelled / cancellation result page.', expected: 45, midterm: 'Home → Manage → View appointment → code + email + checkbox → Details → Cancel → Warning → Result', final: 'Appointments tab → swipe left / long-press / ⋮ / open card → Cancel → Confirm dialog' },
+  { id: 'T3', name: 'Find requirements', text: 'Find out which documents you need to bring to renew your passport, and keep the list for later.', success: 'Renewal requirements shown and saved as a checklist (Final) / renewal requirements section found (Midterm).', expected: 60, midterm: 'Home → List of Requirements → Adult renewal section', final: 'Assistant tab → ask or tap suggestion → Save as checklist (or Home → My checklist → Renewal)' },
+  { id: 'T4', name: 'AI slot + privacy (Final only)', text: 'Ask the assistant for the earliest slot at DFA Cebu and open the booking it proposes. Then make sure the app does not keep your chat history.', success: 'Booking opened with the Cebu slot pre-filled AND "Save chat history" switched off.', expected: 75, midterm: 'n/a — no AI layer in the Midterm', final: 'Assistant → ask → Review booking → close → Assistant privacy (shield) or Profile → Save chat history off' },
+];
+const SUSQ = ['I think that I would like to use this system frequently.', 'I found the system unnecessarily complex.', 'I thought the system was easy to use.', 'I think that I would need the support of a technical person to be able to use this system.', 'I found the various functions in this system were well integrated.', 'I thought there was too much inconsistency in this system.', 'I would imagine that most people would learn to use this system very quickly.', 'I found the system very cumbersome to use.', 'I felt very confident using the system.', 'I needed to learn a lot of things before I could get going with this system.'];
+const AIQ = ['I understood why the assistant gave each answer.', 'I could tell which content was created by AI.', 'I felt in control of what the assistant did with my booking and data.'];
+const WCAG = { midterm: { contrast: 8, targets: 0, screens: 33, detail: '8 text elements below 4.5:1 — "– Closed / unavailable" legend (4.24:1, 2 pages) and 6 Requirements section headings (4.48:1)' }, final: { contrast: 0, targets: 0, screens: 42, detail: 'No contrast failures in light or dark theme; every interactive target ≥ 44 px (most 48 px)' } };
+const blank = () => ({ team: '', participants: [], attempts: [], sus: [], ai: [], findings: [{ issue: '', evidence: '', fix: '', status: '' }] });
+let D; try { D = JSON.parse(localStorage.getItem(KEY)) || blank(); } catch (e) { D = blank(); }
+const save = () => localStorage.setItem(KEY, JSON.stringify(D));
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const mean = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
+const sd = a => { if (a.length < 2) return null; const m = mean(a); return Math.sqrt(a.reduce((s, x) => s + (x - m) ** 2, 0) / (a.length - 1)); };
+const f1 = (v, suf = '') => v == null ? '—' : (Math.round(v * 10) / 10).toFixed(1) + suf;
+const susScore = a => a.every(v => v) ? a.reduce((s, v, i) => s + (i % 2 === 0 ? v - 1 : 5 - v), 0) * 2.5 : null;
+const COND = { midterm: 'Midterm (web)', final: 'Final (mobile)' };
+
+/* ---------- tabs */
+$$('nav.tabs button').forEach(b => b.onclick = () => {
+  $$('nav.tabs button').forEach(x => x.setAttribute('aria-selected', x === b));
+  $$('section.tab').forEach(s => s.classList.toggle('on', s.id === b.dataset.t));
+  renderAll();
+});
+
+/* ---------- protocol task table */
+$('#task-table').innerHTML = `<tr><th>ID</th><th>Task read to participant</th><th>Success criterion</th><th class="num">Expected time</th><th>Midterm path</th><th>Final path</th></tr>` +
+  TASKS.map(t => `<tr><td><strong>${t.id}</strong></td><td>"${t.text}"</td><td>${t.success}</td><td class="num">${t.expected} s</td><td>${t.midterm}</td><td>${t.final}</td></tr>`).join('');
+
+/* ---------- participants */
+function pOptions(sel) { return D.participants.map(p => `<option ${p.id === sel ? 'selected' : ''}>${p.id}</option>`).join('') || '<option value="">— add a participant —</option>'; }
+$('#add-p').onclick = () => { const id = 'P' + (D.participants.length + 1); D.participants.push({ id, age: '', phone: '', experience: '', passport: '', order: D.participants.length % 2 ? 'Final first' : 'Midterm first', consent: false, notes: '' }); save(); renderLogger(id); };
+function pEdit(id) {
+  const p = D.participants.find(x => x.id === id); if (!p) return '';
+  const fld = (k, l, w = 120) => `<label class="f">${l}<input data-pk="${k}" value="${esc(p[k])}" style="width:${w}px"></label>`;
+  return fld('age', 'Age', 70) + fld('phone', 'Phone / OS', 150) + fld('passport', 'Passport history', 170) + fld('experience', 'Booking-app use', 150) +
+    `<label class="f">Order<select data-pk="order"><option ${p.order === 'Midterm first' ? 'selected' : ''}>Midterm first</option><option ${p.order === 'Final first' ? 'selected' : ''}>Final first</option></select></label>
+     <label class="row" style="font-size:14px;gap:6px"><input type="checkbox" data-pk="consent" ${p.consent ? 'checked' : ''} style="width:22px;height:22px;min-height:0">Verbal consent given</label>
+     <label class="f" style="flex:1 1 100%">Observer notes &amp; quotes<textarea data-pk="notes">${esc(p.notes)}</textarea></label>`;
+}
+document.addEventListener('change', e => {
+  const k = e.target.dataset.pk; if (!k) return;
+  const p = D.participants.find(x => x.id === $('#lg-p').value); p[k] = e.target.type === 'checkbox' ? e.target.checked : e.target.value; save();
+});
+
+/* ---------- logger with stopwatch */
+const timers = {};
+function renderLogger(sel) {
+  const ps = $('#lg-p'); ps.innerHTML = pOptions(sel || ps.value || D.participants[0]?.id);
+  $('#p-edit').innerHTML = pEdit(ps.value);
+  const cond = $('#lg-c').value;
+  $('#task-cards').innerHTML = TASKS.filter(t => cond === 'final' || t.id !== 'T4').map(t => `
+    <div class="card task" data-task="${t.id}">
+      <div class="head"><div><strong>${t.id} · ${t.name}</strong> <span class="pill">expected ${t.expected}s</span>${t.id === 'T4' ? ' <span class="pill ai">AI</span>' : ''}<p style="margin:4px 0 0">"${t.text}"</p></div>
+        <div class="row"><span class="timer" id="tm-${t.id}" aria-live="off">0.0</span>
+        <button class="b p" data-start="${t.id}">Start</button><button class="b" data-stop="${t.id}">Stop</button><button class="b small" data-reset="${t.id}">Reset</button></div></div>
+      <div class="row" style="margin-top:10px">
+        <span class="stepper" aria-label="Errors">Errors <button class="b small" data-err="${t.id}:-1" aria-label="One fewer error">−</button><output id="er-${t.id}">0</output><button class="b small" data-err="${t.id}:1" aria-label="One more error">+</button></span>
+        <span class="seg" role="radiogroup" aria-label="Outcome">
+          <label><input type="radio" name="oc-${t.id}" value="success" checked>Success</label>
+          <label><input type="radio" name="oc-${t.id}" value="hint">Success with hint</label>
+          <label><input type="radio" name="oc-${t.id}" value="fail">Fail / critical help</label></span>
+        <label class="f" style="flex:1;min-width:120px">Ease 1–7<input type="number" min="1" max="7" id="se-${t.id}" style="width:80px"></label>
+      </div>
+      <label class="f" style="margin-top:8px">Error / behaviour notes<textarea id="nt-${t.id}" placeholder="e.g. tapped Manage before Appointments tab; missed the 'Full' label on Dec 1"></textarea></label>
+      <div class="row" style="margin-top:8px"><button class="b p" data-log="${t.id}">Save attempt</button><span class="muted" id="ms-${t.id}" role="status"></span></div>
+    </div>`).join('');
+  renderAttempts();
+}
+$('#lg-p').onchange = () => renderLogger(); $('#lg-c').onchange = () => renderLogger();
+function tick(id) { const t = timers[id]; const s = (t.acc + (t.run ? performance.now() - t.t0 : 0)) / 1000; const el = $('#tm-' + id); if (el) el.textContent = s.toFixed(1); if (t.run) t.raf = requestAnimationFrame(() => tick(id)); return s; }
+document.addEventListener('click', e => {
+  const d = e.target.dataset;
+  if (d.start) { const t = timers[d.start] ||= { acc: 0, run: false }; if (!t.run) { t.run = true; t.t0 = performance.now(); tick(d.start); } }
+  if (d.stop) { const t = timers[d.stop]; if (t?.run) { t.acc += performance.now() - t.t0; t.run = false; tick(d.stop); } }
+  if (d.reset) { timers[d.reset] = { acc: 0, run: false }; tick(d.reset); $('#er-' + d.reset).value = 0; }
+  if (d.err) { const [id, n] = d.err.split(':'); const o = $('#er-' + id); o.value = Math.max(0, +o.value + +n); }
+  if (d.log) {
+    const id = d.log, pid = $('#lg-p').value; if (!pid) { alert('Add a participant first.'); return; }
+    const t = timers[id] || { acc: 0, run: false }; if (t.run) { t.acc += performance.now() - t.t0; t.run = false; }
+    const secs = +(t.acc / 1000).toFixed(1); if (!secs) { $('#ms-' + id).textContent = 'Time the task first (Start/Stop).'; return; }
+    D.attempts = D.attempts.filter(a => !(a.pid === pid && a.cond === $('#lg-c').value && a.task === id));
+    D.attempts.push({ pid, cond: $('#lg-c').value, task: id, seconds: secs, errors: +$('#er-' + id).value, outcome: $(`input[name=oc-${id}]:checked`).value, ease: +$('#se-' + id).value || null, notes: $('#nt-' + id).value, at: new Date().toISOString() });
+    save(); $('#ms-' + id).textContent = `Saved ${pid} · ${COND[$('#lg-c').value]} · ${secs}s`; timers[id] = { acc: 0, run: false }; renderAttempts();
+  }
+});
+function attemptsTable(withDelete) {
+  if (!D.attempts.length) return '<p class="muted">No attempts logged yet.</p>';
+  return `<table><tr><th>Participant</th><th>Version</th><th>Task</th><th class="num">Time (s)</th><th class="num">Errors</th><th>Outcome</th><th class="num">Ease</th><th>Notes</th>${withDelete ? '<th class="no-print"></th>' : ''}</tr>` +
+    D.attempts.map((a, i) => `<tr><td>${a.pid}</td><td>${COND[a.cond]}</td><td>${a.task}</td><td class="num">${a.seconds}</td><td class="num">${a.errors}</td><td><span class="pill ${a.outcome === 'fail' ? 'bad' : 'ok'}">${{ success: 'Success', hint: 'Success w/ hint', fail: 'Fail' }[a.outcome]}</span></td><td class="num">${a.ease ?? '—'}</td><td>${esc(a.notes)}</td>${withDelete ? `<td class="no-print"><button class="b small d" data-del-a="${i}">Delete</button></td>` : ''}</tr>`).join('') + '</table>';
+}
+function renderAttempts() { $('#attempts').innerHTML = attemptsTable(true); }
+
+/* ---------- SUS form */
+function renderSUS() {
+  $('#sus-p').innerHTML = pOptions($('#sus-p').value);
+  const pid = $('#sus-p').value, cond = $('#sus-c').value;
+  const ex = D.sus.find(s => s.pid === pid && s.cond === cond)?.a || Array(10).fill(0);
+  $('#sus-table').innerHTML = `<tr><th>Statement</th>${[1, 2, 3, 4, 5].map(n => `<th class="c">${n}${n === 1 ? '<br><span class="muted">Strongly disagree</span>' : n === 5 ? '<br><span class="muted">Strongly agree</span>' : ''}</th>`).join('')}</tr>` +
+    SUSQ.map((q, i) => `<tr><td>${i + 1}. ${q}</td>${[1, 2, 3, 4, 5].map(n => `<td class="c"><input type="radio" name="sus${i}" value="${n}" ${ex[i] === n ? 'checked' : ''} aria-label="${i + 1}: ${n}"></td>`).join('')}</tr>`).join('');
+  const exAI = D.ai.find(s => s.pid === pid)?.a || [0, 0, 0];
+  $('#ai-q').innerHTML = cond === 'final' ? `<h3>AI transparency (Final only, 1–5)</h3><table class="sus">${AIQ.map((q, i) => `<tr><td>${q}</td>${[1, 2, 3, 4, 5].map(n => `<td class="c"><input type="radio" name="ai${i}" value="${n}" ${exAI[i] === n ? 'checked' : ''} aria-label="${q}: ${n}"></td>`).join('')}</tr>`).join('')}</table>` : '';
+  liveSUS();
+}
+function liveSUS() { const a = SUSQ.map((_, i) => +($(`input[name=sus${i}]:checked`)?.value || 0)); const s = susScore(a); $('#sus-live').textContent = s == null ? `${a.filter(Boolean).length}/10 answered` : `SUS = ${s.toFixed(1)}`; $('#sus-live').className = 'pill ' + (s == null ? '' : s > 78 ? 'ok' : 'bad'); }
+$('#sus-table').addEventListener('change', liveSUS);
+$('#sus-p').onchange = renderSUS; $('#sus-c').onchange = renderSUS;
+$('#sus-save').onclick = () => {
+  const pid = $('#sus-p').value, cond = $('#sus-c').value; if (!pid) { alert('Add a participant first (Logger tab).'); return; }
+  const a = SUSQ.map((_, i) => +($(`input[name=sus${i}]:checked`)?.value || 0));
+  if (a.some(v => !v)) { $('#sus-msg').textContent = 'Answer all 10 statements first.'; return; }
+  D.sus = D.sus.filter(s => !(s.pid === pid && s.cond === cond)); D.sus.push({ pid, cond, a });
+  if (cond === 'final') { const q = AIQ.map((_, i) => +($(`input[name=ai${i}]:checked`)?.value || 0)); if (q.some(Boolean)) { D.ai = D.ai.filter(s => s.pid !== pid); D.ai.push({ pid, a: q }); } }
+  save(); $('#sus-msg').textContent = `Saved — ${pid} ${COND[cond]}: SUS ${susScore(a).toFixed(1)}`;
+};
+
+/* ---------- metrics */
+function metrics(cond, task) {
+  const core = D.attempts.filter(a => a.cond === cond && (!task || a.task === task));
+  const done = core.filter(a => a.outcome !== 'fail');
+  const sus = D.sus.filter(s => s.cond === cond).map(s => susScore(s.a));
+  return { n: core.length, tcr: core.length ? done.length / core.length * 100 : null, tot: mean(done.map(a => a.seconds)), totSd: sd(done.map(a => a.seconds)), err: core.length ? mean(core.map(a => a.errors)) : null, sus: mean(sus), susSd: sd(sus), susN: sus.length, ease: mean(core.filter(a => a.ease).map(a => a.ease)) };
+}
+// Core comparison uses T1–T3 only (the tasks both versions share).
+function coreMetrics(cond) {
+  const at = D.attempts.filter(a => a.cond === cond && a.task !== 'T4'); const done = at.filter(a => a.outcome !== 'fail');
+  const sus = D.sus.filter(s => s.cond === cond).map(s => susScore(s.a));
+  return { n: at.length, tcr: at.length ? done.length / at.length * 100 : null, tot: mean(done.map(a => a.seconds)), err: at.length ? mean(at.map(a => a.errors)) : null, sus: mean(sus), susN: sus.length };
+}
+const delta = (a, b, suf, better) => a == null || b == null ? '—' : `${b - a >= 0 ? '+' : '−'} ${Math.abs(b - a).toFixed(1)}${suf} ${((better === 'up' ? b >= a : b <= a)) ? '✓' : '✗'}`;
+function renderResults() {
+  const m = coreMetrics('midterm'), f = coreMetrics('final');
+  const np = new Set(D.attempts.map(a => a.pid)).size;
+  $('#res-warn').innerHTML = np < 5 ? `<div class="note">${np} participant(s) logged so far — the project requires at least 5. Metrics below update as you log sessions.</div>` : '';
+  const k = (v, l, ok) => `<div class="card"><div class="v">${v}</div><div class="l">${l}</div>${ok == null ? '' : `<span class="pill ${ok ? 'ok' : 'bad'}">${ok ? 'meets target' : 'below target'}</span>`}</div>`;
+  $('#kpis').innerHTML = k(np, 'participants') + k(f1(f.tcr, '%'), 'Final TCR (T1–T3)', f.tcr == null ? null : f.tcr >= 90) + k(f1(f.tot, ' s'), 'Final mean time-on-task') + k(f1(f.err), 'Final errors per task', f.err == null ? null : f.err <= 1) + k(f1(f.sus), `Final mean SUS (n=${f.susN})`, f.sus == null ? null : f.sus > 78);
+  const it = i => esc(D.findings[i]?.fix || '');
+  $('#matrix').innerHTML = `<tr><th>Metric evaluated</th><th class="num">Midterm baseline (web/static)</th><th class="num">Final mobile prototype</th><th class="num">Quantitative delta</th><th>Iterative UX adjustment implemented</th></tr>
+    <tr><td><strong>Task Completion Rate</strong> (T1–T3)</td><td class="num">${f1(m.tcr, '%')}</td><td class="num">${f1(f.tcr, '%')}</td><td class="num">${delta(m.tcr, f.tcr, ' pts', 'up')}</td><td>Collapsed the 14-step booking into 4 steps with a sticky bottom action bar; cancellation moved from code+email lookup to the Appointments tab (swipe / long-press / details).</td></tr>
+    <tr><td><strong>Average Time-on-Task</strong> (completed)</td><td class="num">${f1(m.tot, ' s')}</td><td class="num">${f1(f.tot, ' s')}</td><td class="num">${delta(m.tot, f.tot, ' s', 'down')}</td><td>Bottom navigation bar + FAB for one-tap entry; AI "Fill from my profile" and slot proposals pre-fill forms; date strip shows availability at a glance.</td></tr>
+    <tr><td><strong>Error rate</strong> (errors per task)</td><td class="num">${f1(m.err)}</td><td class="num">${f1(f.err)}</td><td class="num">${delta(m.err, f.err, '', 'down')}</td><td>Inline validation on blur with specific messages; digits-only mobile field; Full/Closed dates labelled; confirm dialog with Undo for destructive actions.</td></tr>
+    <tr><td><strong>Mean SUS score</strong></td><td class="num">${f1(m.sus)} / 100</td><td class="num">${f1(f.sus)} / 100</td><td class="num">${delta(m.sus, f.sus, ' pts', 'up')}</td><td>Material 3 components with 48 px targets in the thumb zone; consistent tokens; dark theme and text-size control.</td></tr>
+    <tr><td><strong>WCAG contrast issues</strong> (automated)</td><td class="num">${WCAG.midterm.contrast} flagged</td><td class="num">${WCAG.final.contrast} flagged</td><td class="num">− ${WCAG.midterm.contrast - WCAG.final.contrast} errors ✓</td><td>Rebuilt colour roles as light/dark token pairs (all text ≥ 4.5:1); muted-label greys darkened.</td></tr>
+    <tr><td><strong>Touch targets &lt; 44 px</strong> (automated)</td><td class="num">${WCAG.midterm.targets}</td><td class="num">${WCAG.final.targets}</td><td class="num">±0 ✓</td><td>All primary controls 48 × 48 dp (Material 3), above the 44 pt / 24 px minimums.</td></tr>
+    ${D.findings.filter(x => x.issue).length ? `<tr><td colspan="5"><strong>Changes made after testing:</strong> ${D.findings.filter(x => x.fix).map(x => esc(x.fix)).join(' · ') || '—'}</td></tr>` : ''}`;
+  const cell = (cond, t) => { const r = metrics(cond, t.id); return r.n ? `${f1(r.tcr, '%')} · ${f1(r.tot, 's')} · ${f1(r.err)} err` : '—'; };
+  $('#pertask').innerHTML = `<tr><th>Task</th><th class="num">Expected</th><th class="num">Midterm: TCR · ToT · errors</th><th class="num">Final: TCR · ToT · errors</th><th class="num">Final n</th><th class="num">Final ease (1–7)</th></tr>` +
+    TASKS.map(t => `<tr><td>${t.id} ${t.name}</td><td class="num">${t.expected}s</td><td class="num">${t.id === 'T4' ? 'n/a' : cell('midterm', t)}</td><td class="num">${cell('final', t)}</td><td class="num">${metrics('final', t.id).n}</td><td class="num">${f1(metrics('final', t.id).ease)}</td></tr>`).join('');
+  const pids = [...new Set(D.sus.map(s => s.pid))];
+  $('#sustable').innerHTML = pids.length ? `<tr><th>Participant</th><th class="num">Midterm SUS</th><th class="num">Final SUS</th><th class="num">Change</th></tr>` + pids.map(p => { const a = D.sus.find(s => s.pid === p && s.cond === 'midterm'), b = D.sus.find(s => s.pid === p && s.cond === 'final'); const sa = a && susScore(a.a), sb = b && susScore(b.a); return `<tr><td>${p}</td><td class="num">${f1(sa)}</td><td class="num">${f1(sb)}</td><td class="num">${sa != null && sb != null ? (sb - sa >= 0 ? '+' : '−') + Math.abs(sb - sa).toFixed(1) : '—'}</td></tr>`; }).join('') +
+    `<tr><th>Mean (SD)</th><th class="num">${f1(m.sus)} (${f1(metrics('midterm').susSd)})</th><th class="num">${f1(f.sus)} (${f1(metrics('final').susSd)})</th><th class="num">${delta(m.sus, f.sus, '', 'up')}</th></tr>` : '<tr><td class="muted">No SUS responses yet.</td></tr>';
+  $('#aitable').innerHTML = D.ai.length ? `<tr><th>Statement</th><th class="num">Mean (1–5)</th><th class="num">n</th></tr>` + AIQ.map((q, i) => `<tr><td>${q}</td><td class="num">${f1(mean(D.ai.map(x => x.a[i]).filter(Boolean)))}</td><td class="num">${D.ai.filter(x => x.a[i]).length}</td></tr>`).join('') : '<tr><td class="muted">No AI responses yet.</td></tr>';
+  $('#findings').innerHTML = `<tr><th style="width:26%">Issue observed</th><th style="width:22%">Evidence (who / task / metric)</th><th style="width:34%">Change made in the prototype</th><th>Status</th></tr>` +
+    D.findings.map((x, i) => `<tr>${['issue', 'evidence', 'fix', 'status'].map(k => `<td><textarea data-fi="${i}:${k}" aria-label="${k}">${esc(x[k])}</textarea></td>`).join('')}</tr>`).join('');
+}
+$('#findings').addEventListener('input', e => { const [i, k] = e.target.dataset.fi.split(':'); D.findings[+i][k] = e.target.value; save(); });
+$('#add-find').onclick = () => { D.findings.push({ issue: '', evidence: '', fix: '', status: '' }); save(); renderResults(); };
+
+/* ---------- raw data & export */
+function renderData() {
+  $('#raw-p').innerHTML = D.participants.length ? `<tr><th>ID</th><th>Age</th><th>Phone / OS</th><th>Passport history</th><th>Booking-app use</th><th>Order</th><th>Consent</th><th>Notes</th></tr>` + D.participants.map(p => `<tr><td>${p.id}</td><td>${esc(p.age)}</td><td>${esc(p.phone)}</td><td>${esc(p.passport)}</td><td>${esc(p.experience)}</td><td>${p.order}</td><td>${p.consent ? 'Yes' : 'No'}</td><td>${esc(p.notes)}</td></tr>`).join('') : '<tr><td class="muted">No participants yet.</td></tr>';
+  $('#raw-a').innerHTML = attemptsTable(false).replace(/^<p.*<\/p>$/, '<tr><td class="muted">No attempts yet.</td></tr>');
+  $('#raw-s').innerHTML = D.sus.length ? `<tr><th>Participant</th><th>Version</th>${SUSQ.map((_, i) => `<th class="num">Q${i + 1}</th>`).join('')}<th class="num">SUS</th></tr>` + D.sus.map(s => `<tr><td>${s.pid}</td><td>${COND[s.cond]}</td>${s.a.map(v => `<td class="num">${v}</td>`).join('')}<td class="num"><strong>${susScore(s.a).toFixed(1)}</strong></td></tr>`).join('') : '<tr><td class="muted">No SUS responses yet.</td></tr>';
+  $('#wcag').innerHTML = `<tr><th>Version</th><th class="num">States scanned</th><th class="num">Contrast violations</th><th class="num">Targets &lt; 44 px</th><th>Detail</th></tr>` + ['midterm', 'final'].map(c => `<tr><td>${COND[c]}</td><td class="num">${WCAG[c].screens}</td><td class="num">${WCAG[c].contrast}</td><td class="num">${WCAG[c].targets}</td><td>${WCAG[c].detail}</td></tr>`).join('');
+}
+const dl = (name, text, type) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); };
+$('#exp-json').onclick = () => dl('usability-data.json', JSON.stringify(D, null, 2), 'application/json');
+$('#imp-json').onchange = async e => {
+  const inc = JSON.parse(await e.target.files[0].text());
+  if (!confirm('Merge imported data with current data? (Cancel = replace)')) D = inc;
+  else { const keyA = a => a.pid + a.cond + a.task, keyS = s => s.pid + s.cond; D.participants = [...D.participants, ...inc.participants.filter(p => !D.participants.some(q => q.id === p.id))]; D.attempts = [...D.attempts.filter(a => !inc.attempts.some(b => keyA(a) === keyA(b))), ...inc.attempts]; D.sus = [...D.sus.filter(a => !inc.sus.some(b => keyS(a) === keyS(b))), ...inc.sus]; D.ai = [...D.ai.filter(a => !inc.ai.some(b => a.pid === b.pid)), ...inc.ai]; }
+  save(); renderAll(); e.target.value = '';
+};
+$('#exp-csv').onclick = () => dl('task-attempts.csv', 'participant,version,task,seconds,errors,outcome,ease,notes\n' + D.attempts.map(a => [a.pid, a.cond, a.task, a.seconds, a.errors, a.outcome, a.ease ?? '', '"' + (a.notes || '').replace(/"/g, '""') + '"'].join(',')).join('\n'), 'text/csv');
+$('#exp-js').onclick = () => {
+  const m = coreMetrics('midterm'), f = coreMetrics('final');
+  const r = { generated: new Date().toISOString(), participants: new Set(D.attempts.map(a => a.pid)).size, midterm: m, final: f, wcag: WCAG, perTask: TASKS.map(t => ({ id: t.id, name: t.name, expected: t.expected, midterm: t.id === 'T4' ? null : metrics('midterm', t.id), final: metrics('final', t.id) })), ai: AIQ.map((q, i) => ({ q, mean: mean(D.ai.map(x => x.a[i]).filter(Boolean)) })), findings: D.findings.filter(x => x.issue) };
+  dl('results.js', '/* Exported from the usability kit. Save as final/data/results.js */\nwindow.USABILITY_RESULTS = ' + JSON.stringify(r, null, 2) + ';\n', 'text/javascript');
+};
+$('#wipe').onclick = () => { if (confirm('Delete ALL participants, attempts and SUS data from this browser? Export a backup first.')) { D = blank(); save(); renderAll(); } };
+$('#print').onclick = () => { renderAll(); window.print(); };
+document.addEventListener('click', e => { const t = e.target.closest('[data-del-a]'); if (t) { if (confirm('Delete this attempt?')) { D.attempts.splice(+t.dataset.delA, 1); save(); renderAll(); } } });
+
+function renderAll() { renderLogger(); renderSUS(); renderResults(); renderData(); $('#p-date').textContent = new Date().toLocaleDateString('en-PH', { year: 'numeric', month: 'long', day: 'numeric' }); $('#p-team').textContent = 'Group: Ganon · Laurente · Sabarillo · Layson'; }
+window.addEventListener('beforeprint', () => { renderResults(); renderData(); });
+renderAll();
+</script>
+</body>
+</html>

@@ -1,0 +1,582 @@
+{
+ "midterm": {
+  "pages\\group\\cancel-group.html": {
+   "checked": 9,
+   "fails": [],
+   "smallTargets24": [],
+   "under44": 0,
+   "under44list": []
+  },
+  "pages\\group\\group-application.html": {
+   "checked": 91,
+   "fails": [],
+   "smallTargets24": [],
+   "under44": 0,
+   "under44list": []
+  },
+  "pages\\group\\group-appointment-details.html": {
+   "checked": 44,
+   "fails": [],
+   "smallTargets24": [],
+   "under44": 0,
+   "under44list": []
+  },
+  "pages\\group\\group-confirmation.html": {
+   "checked": 35,
+   "fails": [],
+   "smallTargets24": [],
+   "under44": 0,
+   "under44list": []
+  },
+  "pages\\group\\group-consent.html": {
+   "checked": 44,
+   "fails": [],
+   "smallTargets24": [],
+   "under44": 0,
+   "under44list": []
+  },
+  "pages\\group\\group-contact-person.html": {
+   "checked": 91,
+   "fails": [],
+   "smallTargets24": [],
+   "under44": 0,
+   "under44list": []
+  },
+  "pages\\group\\group-contact.html": {
+   "checked": 91,
+   "fails": [],
+   "smallTargets24": [],
+   "under44": 0,
+   "under44list": []
+  },
+  "pages\\group\\group-family.html": {
+   "checked": 103,
+   "fails": [],
+   "smallTargets24": [],
+   "under44": 0,
+   "under44list": []
+  },
+  "pages\\group\\group-payment-bank.html": {
+   "checked": 45,
+   "fails": [],
+   "smallTargets24": [],
+   "under44": 0,
+   "under44list": []
+  },
+  "pages\\group\\group-payment-qr.html": {
+   "checked": 38,
+   "fails": [],
+   "smallTargets24": [],
+   "under44": 0,
+   "under44list": []
+  },
+  "pages\\group\\group-payment-wallet.html": {
+   "checked": 44,
+   "fails": [],
+   "smallTargets24": [],
+   "under44": 0,
+   "under44list": []
+  },
+  "pages\\group\\group-personal.html": {
+   "checked": 103,
+   "fails": [],
+   "smallTargets24": [],
+   "under44": 0,
+   "under44list": []
+  },
+  "pages\\group\\group-review.html": {
+   "checked": 123,
+   "fails": [],
+   "smallTargets24": [],
+   "under44": 0,
+   "under44list": []
+  },
+  "pages\\group\\group-site.html": {
+   "checked": 88,
+   "fails": [
+    {
+     "text": "\u2013 Closed / unavailable",
+     "ratio": 4.24,
+     "need": 4.5,
+     "fs": 15
+    }
+   ],
+   "smallTargets24": [],
+   "under44": 0,
+   "under44list": []
+  },
+  "pages\\group\\group-step-3.html": {
+   "checked": 91,
+   "fails": [],
+   "smallTargets24": [],
+   "under44": 0,
+   "under44list": []
+  },
+  "pages\\homepage\\book-appointment.html": {
+   "checked": 25,
+   "fails": [],
+   "smallTargets24": [],
+   "under44": 0,
+   "under44list": []
+  },
+  "pages\\homepage\\index.html": {
+   "checked": 29,
+   "fails": [],
+   "smallTargets24": [],
+   "under44": 0,
+   "under44list": []
+  },
+  "pages\\individual\\applicant-family.html": {
+   "checked": 66,
+   "fails": [],
+   "smallTargets24": [],
+   "under44": 0,
+   "under44list": []
+  },
+  "pages\\individual\\application-contact.html": {
+   "checked": 55,
+   "fails": [],
+   "smallTargets24": [],
+   "under44": 0,
+   "under44list": []
+  },
+  "pages\\individual\\appointment-schedule.html": {
+   "checked": 91,
+   "fails": [
+    {
+     "text": "\u2013 Closed / unavailable",
+     "ratio": 4.24,
+     "need": 4.5,
+     "fs": 15
+    }
+   ],
+   "smallTargets24": [],
+   "under44": 0,
+   "under44list": []
+  },
+  "pages\\individual\\confirmation.html": {
+   "checked": 33,
+   "fails": [],
+   "smallTargets24": [],
+   "under44": 0,
+   "under44list": []
+  },
+  "pages\\individual\\payment-bank.html": {
+   "checked": 45,
+   "fails": [],
+   "smallTargets24": [],
+   "under44": 0,
+   "under44list": []
+  },
+  "pages\\individual\\payment-qr.html": {
+   "checked": 38,
+   "fails": [],
+   "smallTargets24": [],
+   "under44": 0,
+   "under44list": []
+  },
+  "pages\\individual\\payment-wallet.html": {
+   "checked": 44,
+   "fails": [],
+   "smallTargets24": [],
+   "under44": 0,
+   "under44list": []
+  },
+  "pages\\individual\\review-payment.html": {
+   "checked": 107,
+   "fails": [],
+   "smallTargets24": [],
+   "under44": 0,
+   "under44list": []
+  },
+  "pages\\other\\advisories.html": {
+   "checked": 51,
+   "fails": [],
+   "smallTargets24": [],
+   "under44": 0,
+   "under44list": []
+  },
+  "pages\\other\\appointment-details.html": {
+   "checked": 32,
+   "fails": [],
+   "smallTargets24": [],
+   "under44": 0,
+   "under44list": []
+  },
+  "pages\\other\\cancel-appointment.html": {
+   "checked": 9,
+   "fails": [],
+   "smallTargets24": [],
+   "under44": 0,
+   "under44list": []
+  },
+  "pages\\other\\cancellation-result.html": {
+   "checked": 4,
+   "fails": [],
+   "smallTargets24": [],
+   "under44": 0,
+   "under44list": []
+  },
+  "pages\\other\\payment-merchant.html": {
+   "checked": 51,
+   "fails": [],
+   "smallTargets24": [],
+   "under44": 0,
+   "under44list": []
+  },
+  "pages\\other\\requirements.html": {
+   "checked": 31,
+   "fails": [
+    {
+     "text": "ADULT APPLICANTS",
+     "ratio": 4.48,
+     "need": 4.5,
+     "fs": 15
+    },
+    {
+     "text": "(18 YRS OLD AND ABOVE)",
+     "ratio": 4.48,
+     "need": 4.5,
+     "fs": 12
+    },
+    {
+     "text": "MINOR APPLICANTS",
+     "ratio": 4.48,
+     "need": 4.5,
+     "fs": 15
+    },
+    {
+     "text": "(17 YRS OLD BELOW)",
+     "ratio": 4.48,
+     "need": 4.5,
+     "fs": 12
+    },
+    {
+     "text": "PASSPORT RELEASING",
+     "ratio": 4.48,
+     "need": 4.5,
+     "fs": 15
+    },
+    {
+     "text": "PASSPORT CERTIFICATION",
+     "ratio": 4.48,
+     "need": 4.5,
+     "fs": 15
+    }
+   ],
+   "smallTargets24": [],
+   "under44": 0,
+   "under44list": []
+  },
+  "pages\\other\\terms-privacy.html": {
+   "checked": 28,
+   "fails": [],
+   "smallTargets24": [],
+   "under44": 0,
+   "under44list": []
+  },
+  "pages\\other\\view-appointment.html": {
+   "checked": 29,
+   "fails": [],
+   "smallTargets24": [],
+   "under44": 0,
+   "under44list": []
+  }
+ },
+ "final": {
+  "light:onboarding": {
+   "checked": 13,
+   "fails": [],
+   "smallTargets24": [],
+   "under44": 0,
+   "under44list": []
+  },
+  "light:home": {
+   "checked": 36,
+   "fails": [],
+   "smallTargets24": [],
+   "under44": 0,
+   "under44list": []
+  },
+  "light:why-sheet": {
+   "checked": 47,
+   "fails": [],
+   "smallTargets24": [],
+   "under44": 0,
+   "under44list": []
+  },
+  "light:book-site": {
+   "checked": 26,
+   "fails": [],
+   "smallTargets24": [],
+   "under44": 0,
+   "under44list": []
+  },
+  "light:book-date": {
+   "checked": 98,
+   "fails": [],
+   "smallTargets24": [],
+   "under44": 0,
+   "under44list": []
+  },
+  "light:book-time": {
+   "checked": 106,
+   "fails": [],
+   "smallTargets24": [],
+   "under44": 0,
+   "under44list": []
+  },
+  "light:book-details": {
+   "checked": 17,
+   "fails": [],
+   "smallTargets24": [],
+   "under44": 0,
+   "under44list": []
+  },
+  "light:details-errors": {
+   "checked": 20,
+   "fails": [],
+   "smallTargets24": [],
+   "under44": 0,
+   "under44list": []
+  },
+  "light:details-ai-filled": {
+   "checked": 20,
+   "fails": [],
+   "smallTargets24": [],
+   "under44": 0,
+   "under44list": []
+  },
+  "light:review": {
+   "checked": 37,
+   "fails": [],
+   "smallTargets24": [],
+   "under44": 0,
+   "under44list": []
+  },
+  "light:payment-sheet": {
+   "checked": 47,
+   "fails": [],
+   "smallTargets24": [],
+   "under44": 0,
+   "under44list": []
+  },
+  "light:done": {
+   "checked": 16,
+   "fails": [],
+   "smallTargets24": [],
+   "under44": 0,
+   "under44list": []
+  },
+  "light:appts": {
+   "checked": 20,
+   "fails": [],
+   "smallTargets24": [],
+   "under44": 0,
+   "under44list": []
+  },
+  "light:appt-details": {
+   "checked": 20,
+   "fails": [],
+   "smallTargets24": [],
+   "under44": 0,
+   "under44list": []
+  },
+  "light:cancel-dialog": {
+   "checked": 28,
+   "fails": [],
+   "smallTargets24": [],
+   "under44": 0,
+   "under44list": []
+  },
+  "light:assistant-empty": {
+   "checked": 17,
+   "fails": [],
+   "smallTargets24": [],
+   "under44": 0,
+   "under44list": []
+  },
+  "light:assistant-chat": {
+   "checked": 57,
+   "fails": [],
+   "smallTargets24": [],
+   "under44": 0,
+   "under44list": []
+  },
+  "light:privacy-sheet": {
+   "checked": 71,
+   "fails": [],
+   "smallTargets24": [],
+   "under44": 0,
+   "under44list": []
+  },
+  "light:checklist": {
+   "checked": 19,
+   "fails": [],
+   "smallTargets24": [],
+   "under44": 0,
+   "under44list": []
+  },
+  "light:notifs": {
+   "checked": 13,
+   "fails": [],
+   "smallTargets24": [],
+   "under44": 0,
+   "under44list": []
+  },
+  "light:profile": {
+   "checked": 41,
+   "fails": [],
+   "smallTargets24": [],
+   "under44": 0,
+   "under44list": []
+  },
+  "dark:onboarding": {
+   "checked": 13,
+   "fails": [],
+   "smallTargets24": [],
+   "under44": 0,
+   "under44list": []
+  },
+  "dark:home": {
+   "checked": 36,
+   "fails": [],
+   "smallTargets24": [],
+   "under44": 0,
+   "under44list": []
+  },
+  "dark:why-sheet": {
+   "checked": 47,
+   "fails": [],
+   "smallTargets24": [],
+   "under44": 0,
+   "under44list": []
+  },
+  "dark:book-site": {
+   "checked": 26,
+   "fails": [],
+   "smallTargets24": [],
+   "under44": 0,
+   "under44list": []
+  },
+  "dark:book-date": {
+   "checked": 98,
+   "fails": [],
+   "smallTargets24": [],
+   "under44": 0,
+   "under44list": []
+  },
+  "dark:book-time": {
+   "checked": 106,
+   "fails": [],
+   "smallTargets24": [],
+   "under44": 0,
+   "under44list": []
+  },
+  "dark:book-details": {
+   "checked": 17,
+   "fails": [],
+   "smallTargets24": [],
+   "under44": 0,
+   "under44list": []
+  },
+  "dark:details-errors": {
+   "checked": 20,
+   "fails": [],
+   "smallTargets24": [],
+   "under44": 0,
+   "under44list": []
+  },
+  "dark:details-ai-filled": {
+   "checked": 20,
+   "fails": [],
+   "smallTargets24": [],
+   "under44": 0,
+   "under44list": []
+  },
+  "dark:review": {
+   "checked": 37,
+   "fails": [],
+   "smallTargets24": [],
+   "under44": 0,
+   "under44list": []
+  },
+  "dark:payment-sheet": {
+   "checked": 47,
+   "fails": [],
+   "smallTargets24": [],
+   "under44": 0,
+   "under44list": []
+  },
+  "dark:done": {
+   "checked": 16,
+   "fails": [],
+   "smallTargets24": [],
+   "under44": 0,
+   "under44list": []
+  },
+  "dark:appts": {
+   "checked": 20,
+   "fails": [],
+   "smallTargets24": [],
+   "under44": 0,
+   "under44list": []
+  },
+  "dark:appt-details": {
+   "checked": 20,
+   "fails": [],
+   "smallTargets24": [],
+   "under44": 0,
+   "under44list": []
+  },
+  "dark:cancel-dialog": {
+   "checked": 28,
+   "fails": [],
+   "smallTargets24": [],
+   "under44": 0,
+   "under44list": []
+  },
+  "dark:assistant-empty": {
+   "checked": 17,
+   "fails": [],
+   "smallTargets24": [],
+   "under44": 0,
+   "under44list": []
+  },
+  "dark:assistant-chat": {
+   "checked": 57,
+   "fails": [],
+   "smallTargets24": [],
+   "under44": 0,
+   "under44list": []
+  },
+  "dark:privacy-sheet": {
+   "checked": 71,
+   "fails": [],
+   "smallTargets24": [],
+   "under44": 0,
+   "under44list": []
+  },
+  "dark:checklist": {
+   "checked": 19,
+   "fails": [],
+   "smallTargets24": [],
+   "under44": 0,
+   "under44list": []
+  },
+  "dark:notifs": {
+   "checked": 13,
+   "fails": [],
+   "smallTargets24": [],
+   "under44": 0,
+   "under44list": []
+  },
+  "dark:profile": {
+   "checked": 41,
+   "fails": [],
+   "smallTargets24": [],
+   "under44": 0,
+   "under44list": []
+  }
+ }
+}

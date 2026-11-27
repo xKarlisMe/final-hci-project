@@ -1,0 +1,9 @@
+﻿<!doctype html>
+<!-- Individual cancellation confirmation screen. Shows the lookup-selected code and allows the user to keep or cancel the local record. -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Cancel this appointment? | DFA Passport Appointment System</title><link rel="stylesheet" href="../../css/styles.css"><script defer src="../scripts/common.js"></script></head><body class="modal-page" data-figma-node="761:1804"><main class="dialog" id="main" aria-labelledby="dialog-title"><h1 id="dialog-title">Cancel this appointment?</h1><p>Are you sure you want to cancel your passport appointment? This action cannot be undone.</p><!--
+  Show the cancellation and payment policy before confirmation.
+--><div class="warning"><strong>IMPORTANT — PAYMENT AND CANCELLATION POLICY</strong><p>As agreed upon when confirming your appointment slot, all paid funds are non-transferable, non-reimbursable, and non-refundable.</p></div><small>Choose “Keep Appointment” to return without making any changes.</small><p>Selected appointment: <strong id="cancel-appointment-code">Loading appointment…</strong></p><!--
+  Reserve a live region for the result of the local cancellation attempt.
+--><p id="cancellation-status" class="note" role="status" aria-live="polite" hidden></p><!--
+  Keep the selected record or ask the shared script to cancel it.
+--><div class="actions"><a class="btn secondary" id="keep-appointment" href="appointment-details.html" >Keep Appointment</a><button class="btn danger" id="cancel-appointment-confirm" type="button">Yes, Cancel Appointment</button></div></main></body></html>

@@ -1,0 +1,11 @@
+<!-- Retained gradient-filled vector component from the prototype design export. -->
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="832.103" height="348.675" viewBox="0 0 832.103 348.675" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path id="Vector" d="M14.4484 102.555L378.413 64.6235L694.716 17.2097L828.169 4.27867L823.836 344.796H4.04942L14.4484 102.555Z" fill="url(#paint0_linear_0_203)" stroke-width="7.75862" stroke="#98A4AD"/>
+<defs>
+<linearGradient id="paint0_linear_0_203" x1="4.04942" y1="4.27867" x2="828.169" y2="4.27867" gradientUnits="userSpaceOnUse">
+<stop stop-color="#F5F7F6"/>
+<stop offset="0.45" stop-color="#BAC7CC"/>
+<stop offset="1" stop-color="#DFE4E6"/>
+</linearGradient>
+</defs>
+</svg>

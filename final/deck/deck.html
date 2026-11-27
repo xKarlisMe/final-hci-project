@@ -1,0 +1,410 @@
+<!doctype html>
+<!-- Deliverable 1 — Final Defense Slide Deck (20 min). 16:9 HTML slides; print to PDF with build-pdfs.ps1.
+     Results slides read ../data/results.js (exported from the usability kit). Speaker notes: speaker-notes.md -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Final Defense — DFA Passport Appointment: Mobile Prototype &amp; AI Integration</title>
+<style>
+  @font-face { font-family: Inter; src: url("../../assets/fonts/Inter.ttf"); font-weight: 100 900; }
+  @page { size: 1280px 720px; margin: 0; }
+  :root { --navy:#103a67; --navy2:#0b2a4a; --blue:#185d9d; --sky:#d5e4f7; --ink:#172f50; --muted:#44566c; --line:#d4e0eb; --soft:#f2f6fb; --ai:#6750a4; --aibg:#ebe3fb; --ok:#1e6b3a; --okbg:#d6f0dd; --bad:#b3261e; --badbg:#f9dedc; --warn:#9a3412; }
+  * { box-sizing: border-box; }
+  html { background: #555; }
+  body { margin: 0; font-family: Inter, Arial, sans-serif; color: var(--ink); }
+  .slide { width: 1280px; height: 720px; position: relative; overflow: hidden; background: #fff; padding: 48px 64px 40px; break-after: page; display: flex; flex-direction: column; }
+  @media screen { .slide { margin: 16px auto; box-shadow: 0 4px 20px rgba(0,0,0,.4); } }
+  .slide.dark { background: var(--navy); color: #fff; }
+  .kicker { font-size: 14px; font-weight: 700; letter-spacing: 1.6px; text-transform: uppercase; color: var(--blue); margin-bottom: 6px; }
+  .dark .kicker { color: #a6c8ff; }
+  h1 { font-size: 40px; line-height: 1.12; margin: 0 0 18px; font-weight: 700; letter-spacing: -.5px; }
+  h2 { font-size: 20px; margin: 0 0 8px; }
+  p, li { font-size: 17px; line-height: 1.45; color: var(--muted); margin: 0; }
+  .dark p, .dark li { color: #d6e3f3; }
+  ul { margin: 0; padding-left: 20px; } li + li { margin-top: 6px; }
+  strong { color: var(--ink); } .dark strong { color: #fff; }
+  .foot { position: absolute; left: 64px; right: 64px; bottom: 16px; display: flex; justify-content: space-between; font-size: 12px; color: #7a8899; }
+  .dark .foot { color: #9fb4cc; }
+  .grow { flex: 1; min-height: 0; }
+  .row { display: flex; gap: 24px; } .col { display: flex; flex-direction: column; gap: 14px; }
+  .card { background: var(--soft); border-radius: 16px; padding: 18px 20px; }
+  .card h2 { font-size: 18px; }
+  .card p { font-size: 15px; }
+  .dark .card { background: rgba(255,255,255,.08); }
+  .num { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--navy); color: #fff; font-weight: 700; font-size: 15px; flex: none; }
+  .num.ai { background: var(--ai); }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 6px; background: var(--aibg); color: var(--ai); font-size: 13px; font-weight: 700; }
+  .phone { border-radius: 26px; border: 7px solid #1b2430; box-shadow: 0 10px 28px rgba(16,42,74,.25); overflow: hidden; background: #fff; flex: none; }
+  .phone img { display: block; width: 100%; }
+  .phone.h500 { width: 231px; } .phone.h440 { width: 203px; } .phone.h380 { width: 176px; } .phone.h330 { width: 153px; }
+  .cap { font-size: 13px; color: var(--muted); text-align: center; margin-top: 8px; font-weight: 600; }
+  .dark .cap { color: #c3d4ea; }
+  table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+  th, td { border-bottom: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; color: var(--ink); }
+  th { font-size: 12.5px; text-transform: uppercase; letter-spacing: .6px; color: var(--muted); border-bottom: 2px solid var(--ink); }
+  td.n { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; white-space: nowrap; }
+  .sw { display: flex; gap: 10px; flex-wrap: wrap; }
+  .sw div { width: 96px; font-size: 12px; color: var(--muted); } .sw i { display: block; height: 44px; border-radius: 10px; margin-bottom: 4px; border: 1px solid rgba(0,0,0,.08); }
+  .arrow { font-size: 28px; color: var(--blue); align-self: center; }
+  .tile { background: var(--soft); border-radius: 16px; padding: 16px 18px; flex: 1; }
+  .tile .v { font-size: 38px; font-weight: 800; color: var(--navy); line-height: 1.1; } .tile .l { font-size: 14px; color: var(--muted); }
+  .pending { font-size: 13px; color: var(--warn); background: #fff1e6; border-radius: 8px; padding: 6px 10px; display: inline-block; }
+  .gest td:first-child { font-weight: 700; width: 170px; }
+</style>
+</head>
+<body>
+
+<!-- 1 TITLE -->
+<section class="slide dark">
+  <div class="row grow" style="align-items:center;gap:56px">
+    <div class="grow">
+      <div class="kicker">IT 114 Human Computer Interaction 2 · Final Group Project</div>
+      <h1 style="font-size:52px">From a 14-step web form<br>to a passport app with<br>a trustworthy assistant</h1>
+      <p style="font-size:20px;max-width:640px">DFA Passport Appointment — High-fidelity mobile prototype (Material Design 3) with Track A: AI in UX, validated through usability testing.</p>
+      <div class="row" style="margin-top:36px;gap:28px">
+        <div><strong style="font-size:16px">Ganon, Andrew Vinz</strong><p style="font-size:13px">Project Lead</p></div>
+        <div><strong style="font-size:16px">Laurente, Karl Andrei</strong><p style="font-size:13px">Mobile UI/UX &amp; Figma Architect</p></div>
+        <div><strong style="font-size:16px">Sabarillo, Kirk Axl Dend</strong><p style="font-size:13px">Emerging HCI &amp; Interaction</p></div>
+        <div><strong style="font-size:16px">Layson, Gilmar</strong><p style="font-size:13px">Usability &amp; Accessibility QA</p></div>
+      </div>
+    </div>
+    <div class="phone h500"><img src="../screenshots/03-home.png" alt="Home screen"></div>
+  </div>
+  <div class="foot"><span>ISAT U · College of Information and Communications Technology</span><span>1</span></div>
+</section>
+
+<!-- 2 ROLES -->
+<section class="slide">
+  <div class="kicker">Title &amp; team</div>
+  <h1>Roles, responsibilities and research focus</h1>
+  <div class="row grow" style="gap:18px">
+    <div class="card col" style="flex:1"><span class="num">1</span><h2>Andrew Vinz Ganon<br><span style="font-weight:500;color:var(--muted);font-size:15px">Project Lead</span></h2><p>Scope, schedule and integration of all four deliverables; recruits participants and co-moderates sessions; presents the Midterm recap.</p><p><strong>Focus:</strong> continuity from Midterm IA to the mobile flow.</p></div>
+    <div class="card col" style="flex:1"><span class="num">2</span><h2>Karl Andrei Laurente<br><span style="font-weight:500;color:var(--muted);font-size:15px">Lead Mobile UI/UX &amp; Figma Prototype Architect</span></h2><p>Component library, colour/type variables, Smart Animate flows, gesture states, Material 3 compliance.</p><p><strong>Focus:</strong> touch mechanics and thumb-zone layout.</p></div>
+    <div class="card col" style="flex:1"><span class="num ai">3</span><h2>Kirk Axl Dend Sabarillo<br><span style="font-weight:500;color:var(--muted);font-size:15px">Emerging HCI &amp; Interaction Designer</span></h2><p>Assistant, voice and predictive-card flows; agentic autofill; ethical framework and the Impact Brief.</p><p><strong>Focus:</strong> transparent, controllable AI.</p></div>
+    <div class="card col" style="flex:1"><span class="num">4</span><h2>Gilmar Layson<br><span style="font-weight:500;color:var(--muted);font-size:15px">Usability &amp; Accessibility QA Analyst</span></h2><p>Test protocol and script, TCR / ToT / error / SUS logging, WCAG 2.2 AA contrast and target audits.</p><p><strong>Focus:</strong> measured Midterm → Final change.</p></div>
+  </div>
+  <div class="foot"><span>Final Defense · DFA Passport Mobile</span><span>2</span></div>
+</section>
+
+<!-- 3 AGENDA -->
+<section class="slide">
+  <div class="kicker">20-minute outline</div>
+  <h1>What we'll show</h1>
+  <div class="col grow" style="gap:12px;max-width:900px">
+    <div class="row" style="align-items:center"><span class="num">1</span><div class="grow"><h2 style="margin:0">Title &amp; team introductions</h2></div><p>2 min</p></div>
+    <div class="row" style="align-items:center"><span class="num">2</span><div class="grow"><h2 style="margin:0">Midterm recap &amp; architectural evolution</h2><p>From 34 static web screens to a 4-tab mobile app</p></div><p>3 min</p></div>
+    <div class="row" style="align-items:center"><span class="num">3</span><div class="grow"><h2 style="margin:0">Live interactive prototype demonstration</h2><p>Three end-to-end flows, gestures, micro-interactions, Material 3 navigation</p></div><p>6 min</p></div>
+    <div class="row" style="align-items:center"><span class="num ai">4</span><div class="grow"><h2 style="margin:0">Emerging HCI showcase — Track A: AI in UX</h2><p>Assistant, voice, predictive card, agentic autofill + the Ethics Brief</p></div><p>5 min</p></div>
+    <div class="row" style="align-items:center"><span class="num">5</span><div class="grow"><h2 style="margin:0">Usability metrics &amp; empirical iteration</h2><p>TCR, time-on-task, errors, SUS, WCAG — Midterm vs Final</p></div><p>4 min</p></div>
+  </div>
+  <div class="foot"><span>Final Defense · DFA Passport Mobile</span><span>3</span></div>
+</section>
+
+<!-- 4 MIDTERM RECAP -->
+<section class="slide">
+  <div class="kicker">Part 2 · Midterm recap</div>
+  <h1>Where the Midterm left us</h1>
+  <div class="row grow" style="gap:32px">
+    <div class="col" style="flex:1.1">
+      <div class="card"><h2>What we built</h2><ul>
+        <li>Responsive web redesign: <strong>34 screens</strong>, 5 breakpoints (320–1440 px)</li>
+        <li>IA with 4 top-level areas: Book · Manage · Requirements · Help</li>
+        <li>Hick's &amp; Miller's law applied: chunked into Visit → Applicant → Application → Review &amp; pay</li>
+        <li>Design tokens: navy/blue palette, 8-pt spacing, Inter/Roboto, orange focus ring</li></ul></div>
+      <div class="card"><h2>What still hurt</h2><ul>
+        <li>Booking still <strong>14 steps</strong>; group booking 16</li>
+        <li>Managing a booking needs <strong>code + email + checkbox</strong> lookup every time</li>
+        <li>Requirements are a static page — users must work out which list applies</li>
+        <li>Automated scan: <strong>8 contrast failures</strong> (4.24–4.48 : 1)</li></ul></div>
+    </div>
+    <div class="row" style="flex:1;gap:16px;align-items:flex-start">
+      <div><div class="phone h440"><img src="../../.qa/index-390-final.png" alt="Midterm home at 390px" style="height:440px;object-fit:cover;object-position:top"></div><div class="cap">Midterm home (390 px)</div></div>
+      <div><div class="phone h440"><img src="../../.qa/book-appointment-390-final.png" alt="Midterm booking at 390px" style="height:440px;object-fit:cover;object-position:top"></div><div class="cap">Midterm booking step</div></div>
+    </div>
+  </div>
+  <div class="foot"><span>Final Defense · DFA Passport Mobile</span><span>4</span></div>
+</section>
+
+<!-- 5 EVOLUTION -->
+<section class="slide">
+  <div class="kicker">Part 2 · Architectural evolution</div>
+  <h1>Same system, rebuilt mobile-first</h1>
+  <div class="row grow" style="gap:32px">
+    <table style="flex:1.5">
+      <tr><th>Concern</th><th>Midterm (web)</th><th>Final (mobile)</th></tr>
+      <tr><td><strong>Navigation</strong></td><td>Page links + Back</td><td>Bottom navigation bar (4 tabs) + extended FAB</td></tr>
+      <tr><td><strong>Booking</strong></td><td>14 pages</td><td>4 steps + payment bottom sheet</td></tr>
+      <tr><td><strong>Manage</strong></td><td>Code + email lookup</td><td>Appointments tab: swipe, long-press, ⋮ menu</td></tr>
+      <tr><td><strong>Requirements</strong></td><td>Static page</td><td>Checklist, optionally generated by the assistant</td></tr>
+      <tr><td><strong>Feedback</strong></td><td>Page reloads</td><td>Snackbars with Undo, push-style reminder, loading states</td></tr>
+      <tr><td><strong>Theme</strong></td><td>Light only</td><td>Light / dark / system, text size 90–130 %</td></tr>
+      <tr><td><strong>Code</strong></td><td>34 static HTML pages</td><td>Single-page app: router, state, gesture engine</td></tr>
+    </table>
+    <div class="col" style="flex:1">
+      <h2>Tokens carried over</h2>
+      <div class="sw">
+        <div><i style="background:#103a67"></i>Navy #103A67<br>secondary</div>
+        <div><i style="background:#185d9d"></i>Link #185D9D<br>primary</div>
+        <div><i style="background:#172f50"></i>Heading #172F50<br>on-surface</div>
+        <div><i style="background:#44566c"></i>Muted #44566C<br>on-surface-var.</div>
+        <div><i style="background:#9a3412"></i>Focus #9A3412<br>focus ring</div>
+        <div><i style="background:#6750a4"></i>AI #6750A4<br>tertiary (new)</div>
+      </div>
+      <p style="font-size:15px"><strong>8-pt grid</strong> kept (8 / 16 / 24 / 32 / 48), 4-pt half-step for icon gaps. Type moved to the Material 3 scale on Roboto. Each colour has a light and a dark role pair.</p>
+    </div>
+  </div>
+  <div class="foot"><span>Final Defense · DFA Passport Mobile</span><span>5</span></div>
+</section>
+
+<!-- 6 PLATFORM -->
+<section class="slide">
+  <div class="kicker">Part 3 · Platform guidelines</div>
+  <h1>Android Material Design 3, applied strictly</h1>
+  <div class="row grow" style="gap:36px;align-items:flex-start">
+    <div class="col" style="flex:1.2;gap:12px">
+      <div class="row" style="gap:14px"><span class="num">1</span><p><strong>Navigation bar</strong> with pill indicator; <strong>extended FAB</strong> that collapses on scroll</p></div>
+      <div class="row" style="gap:14px"><span class="num">2</span><p><strong>Modal bottom sheets</strong> (payment, privacy, autofill), drag handle to dismiss</p></div>
+      <div class="row" style="gap:14px"><span class="num">3</span><p><strong>Dialogs</strong> for destructive actions; <strong>snackbars</strong> with Undo</p></div>
+      <div class="row" style="gap:14px"><span class="num">4</span><p><strong>Tonal surfaces &amp; elevation</strong>: surface-container levels, state layers (8 % hover, 12 % pressed)</p></div>
+      <div class="row" style="gap:14px"><span class="num">5</span><p><strong>Expressive motion</strong>: shared-axis push 300 ms, fade-through 250 ms, emphasized easing; Reduce motion setting</p></div>
+      <div class="row" style="gap:14px"><span class="num">6</span><p><strong>Touch targets ≥ 48 dp</strong> — above 44 pt and WCAG 2.2's 24 px. Scan of 42 states: <strong>0</strong> targets under 44 px</p></div>
+    </div>
+    <div style="position:relative">
+      <div class="phone h500" style="position:relative"><img src="../screenshots/07-time.png" alt="Date and time step">
+      <div style="position:absolute;left:0;right:0;bottom:0;height:34%;background:rgba(30,107,58,.22);border-top:2px dashed #1e6b3a"></div></div>
+      <div class="cap" style="color:var(--ok);max-width:231px">Green = natural thumb zone: Continue, FAB and tabs live here</div>
+    </div>
+  </div>
+  <div class="foot"><span>Final Defense · DFA Passport Mobile</span><span>6</span></div>
+</section>
+
+<!-- 7 SCREENS -->
+<section class="slide">
+  <div class="kicker">Part 3 · Screen inventory</div>
+  <h1>9 connected screens + sheets, dialogs and states</h1>
+  <div class="row grow" style="gap:14px;justify-content:space-between;align-items:center">
+    <div><div class="phone" style="width:184px"><img src="../screenshots/01-onboarding.png" alt=""></div><div class="cap">Onboarding</div></div>
+    <div><div class="phone" style="width:184px"><img src="../screenshots/03-home.png" alt=""></div><div class="cap">Home hub</div></div>
+    <div><div class="phone" style="width:184px"><img src="../screenshots/07-time.png" alt=""></div><div class="cap">Booking task flow</div></div>
+    <div><div class="phone" style="width:184px"><img src="../screenshots/23-answer.png" alt=""></div><div class="cap">AI assistant</div></div>
+    <div><div class="phone" style="width:184px"><img src="../screenshots/31-profile.png" alt=""></div><div class="cap">Profile / settings</div></div>
+    <div><div class="phone" style="width:184px"><img src="../screenshots/30-notifs.png" alt=""></div><div class="cap">Notifications</div></div>
+  </div>
+  <p style="font-size:14px;margin-top:10px">Also: Appointments list · Appointment details (QR check-in) · Requirements checklist · Confirmation · 6 bottom sheets · 4 dialogs · empty, loading, error and success states.</p>
+  <div class="foot"><span>Final Defense · DFA Passport Mobile</span><span>7</span></div>
+</section>
+
+<!-- 8 FLOW 1 -->
+<section class="slide">
+  <div class="kicker">Part 3 · Task flow 1 of 3</div>
+  <h1>Book and pay: 14 pages became 4 steps</h1>
+  <div class="row grow" style="gap:10px;align-items:flex-start;justify-content:space-between">
+    <div><div class="phone h330"><img src="../screenshots/05-book-site.png" alt=""></div><div class="cap">1 Office<br><span style="font-weight:400">search + region chips</span></div></div><span class="arrow">›</span>
+    <div><div class="phone h330"><img src="../screenshots/07-time.png" alt=""></div><div class="cap">2 Date &amp; time<br><span style="font-weight:400">swipe strip · Full/Closed</span></div></div><span class="arrow">›</span>
+    <div><div class="phone h330"><img src="../screenshots/10-details-filled.png" alt=""></div><div class="cap">3 Applicant<br><span style="font-weight:400">AI autofill · inline checks</span></div></div><span class="arrow">›</span>
+    <div><div class="phone h330"><img src="../screenshots/12-payment-sheet.png" alt=""></div><div class="cap">4 Review &amp; pay<br><span style="font-weight:400">payment bottom sheet</span></div></div><span class="arrow">›</span>
+    <div><div class="phone h330"><img src="../screenshots/14-done.png" alt=""></div><div class="cap">Confirmed<br><span style="font-weight:400">ref code · reminder</span></div></div>
+  </div>
+  <div class="foot"><span>Final Defense · DFA Passport Mobile</span><span>8</span></div>
+</section>
+
+<!-- 9 FLOWS 2+3 -->
+<section class="slide">
+  <div class="kicker">Part 3 · Task flows 2 and 3</div>
+  <h1>Cancel in two taps · requirements on demand</h1>
+  <div class="row grow" style="gap:40px">
+    <div class="col" style="flex:1">
+      <h2>Flow 2 — Cancel an appointment</h2>
+      <div class="row" style="gap:12px">
+        <div><div class="phone h330"><img src="../screenshots/16-swiped.png" alt=""></div><div class="cap">Swipe left</div></div>
+        <div><div class="phone h330"><img src="../screenshots/18-cancel-dialog.png" alt=""></div><div class="cap">Confirm dialog</div></div>
+        <div><div class="phone h330"><img src="../screenshots/19-cancelled-snack.png" alt=""></div><div class="cap">Snackbar + Undo</div></div>
+      </div>
+    </div>
+    <div class="col" style="flex:1">
+      <h2>Flow 3 — Find &amp; keep requirements</h2>
+      <div class="row" style="gap:12px">
+        <div><div class="phone h330"><img src="../screenshots/21-assistant.png" alt=""></div><div class="cap">Ask / suggestion</div></div>
+        <div><div class="phone h330"><img src="../screenshots/23-answer.png" alt=""></div><div class="cap">Labelled answer</div></div>
+        <div><div class="phone h330"><img src="../screenshots/29-checklist.png" alt=""></div><div class="cap">Saved checklist</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Final Defense · DFA Passport Mobile</span><span>9</span></div>
+</section>
+
+<!-- 10 GESTURES -->
+<section class="slide">
+  <div class="kicker">Part 3 · Touch mechanics &amp; micro-interactions</div>
+  <h1>Every gesture has feedback — and a visible alternative</h1>
+  <div class="row grow" style="gap:28px">
+    <table class="gest" style="flex:1.4">
+      <tr><th>Gesture</th><th>Where</th><th>Feedback · timing</th></tr>
+      <tr><td>Tap</td><td>All controls, 48 dp</td><td>State layer 12 %, scale 0.97 · 150 ms</td></tr>
+      <tr><td>Horizontal swipe</td><td>Onboarding, date strip, advisories</td><td>Scroll-snap, page dots</td></tr>
+      <tr><td>Swipe to reveal</td><td>Appointment cards</td><td>Follows finger; snaps open at 52 px · 250 ms</td></tr>
+      <tr><td>Long-press</td><td>Appointment cards (500 ms)</td><td>Haptic tick + context menu scale-in · 150 ms</td></tr>
+      <tr><td>Drag</td><td>Bottom-sheet handle</td><td>Dismiss past 90 px · 300 ms</td></tr>
+      <tr><td>Vertical scroll</td><td>All lists</td><td>App bar tints; FAB collapses</td></tr>
+      <tr><td>Voice</td><td>Assistant mic</td><td>Waveform + live transcript</td></tr>
+    </table>
+    <div class="row" style="flex:1;gap:12px;align-items:flex-start">
+      <div><div class="phone h330"><img src="../screenshots/08-details-errors.png" alt=""></div><div class="cap">Inline validation</div></div>
+      <div><div class="phone h330"><img src="../screenshots/17-longpress-menu.png" alt=""></div><div class="cap">Long-press menu</div></div>
+    </div>
+  </div>
+  <div class="foot"><span>Final Defense · DFA Passport Mobile</span><span>10</span></div>
+</section>
+
+<!-- 11 LIVE DEMO -->
+<section class="slide dark">
+  <div class="kicker">Part 3 · Live demonstration</div>
+  <h1 style="font-size:48px">Live prototype walkthrough</h1>
+  <div class="row grow" style="gap:48px;align-items:center">
+    <div class="col grow" style="gap:16px">
+      <div class="row" style="gap:14px;align-items:center"><span class="num" style="background:#fff;color:var(--navy)">1</span><p style="font-size:20px">Onboarding swipe → Home → <strong>FAB</strong> → book DFA Iloilo, earliest date (Dec 1–2 are full)</p></div>
+      <div class="row" style="gap:14px;align-items:center"><span class="num" style="background:#fff;color:var(--navy)">2</span><p style="font-size:20px">Appointments → <strong>swipe</strong> Jose's card → cancel → <strong>Undo</strong>; then <strong>long-press</strong></p></div>
+      <div class="row" style="gap:14px;align-items:center"><span class="num" style="background:#fff;color:var(--navy)">3</span><p style="font-size:20px">Assistant → <strong>voice</strong> question → "Why this answer?" → save checklist</p></div>
+      <div class="row" style="gap:14px;align-items:center"><span class="num" style="background:#fff;color:var(--navy)">4</span><p style="font-size:20px">Profile → <strong>dark theme</strong>, text size, AI switches</p></div>
+      <p style="font-size:15px;margin-top:12px">Figma prototype: <strong id="figma-url">[paste public Figma prototype link]</strong> · Coded prototype: <strong>final/prototype/index.html</strong></p>
+    </div>
+    <div class="phone h500"><img src="../screenshots/33-home-dark.png" alt=""></div>
+  </div>
+  <div class="foot"><span>Final Defense · DFA Passport Mobile</span><span>11</span></div>
+</section>
+
+<!-- 12 AI FEATURES -->
+<section class="slide">
+  <div class="kicker">Part 4 · Emerging HCI — Track A: AI in UX</div>
+  <h1>Four AI patterns, all optional</h1>
+  <div class="row grow" style="gap:16px">
+    <div class="col" style="flex:1;align-items:center"><div class="phone h330"><img src="../screenshots/04-why-sheet.png" alt=""></div><h2 style="margin-top:8px">Predictive card</h2><p style="font-size:14px;text-align:center">Expiry &lt; 6 months → one-tap renewal, with "Why this?"</p></div>
+    <div class="col" style="flex:1;align-items:center"><div class="phone h330"><img src="../screenshots/26-voice.png" alt=""></div><h2 style="margin-top:8px">NLP + voice assistant</h2><p style="font-size:14px;text-align:center">Typed or spoken questions; answers from the official lists</p></div>
+    <div class="col" style="flex:1;align-items:center"><div class="phone h330"><img src="../screenshots/09-autofill-sheet.png" alt=""></div><h2 style="margin-top:8px">Agentic autofill</h2><p style="font-size:14px;text-align:center">Copies only ticked profile fields; marked "please check"</p></div>
+    <div class="col" style="flex:1;align-items:center"><div class="phone h330"><img src="../screenshots/25-agentic.png" alt=""></div><h2 style="margin-top:8px">Slot proposal</h2><p style="font-size:14px;text-align:center">"Proposed action" — nothing booked until you confirm</p></div>
+  </div>
+  <div class="foot"><span>Final Defense · DFA Passport Mobile</span><span>12</span></div>
+</section>
+
+<!-- 13 ETHICS -->
+<section class="slide">
+  <div class="kicker">Part 4 · Ethics by design</div>
+  <h1>Transparent, explainable, private, fair — and the user decides</h1>
+  <div class="row grow" style="gap:28px">
+    <div class="col" style="flex:1.3;gap:12px">
+      <div class="card"><h2><span class="badge">AI</span> Transparency</h2><p>One purple badge on everything AI makes; match level + source on every answer; standing "AI can make mistakes" notice.</p></div>
+      <div class="card"><h2>Explainability</h2><p>"Why this answer?" shows what was understood, what it used, and what it did <em>not</em> use.</p></div>
+      <div class="card"><h2>Privacy &amp; control</h2><p>Profile use opt-in (off by default); chat history on-device, switchable, clearable, exportable; mic only while visible.</p></div>
+      <div class="card"><h2>Bias mitigation</h2><p>No name/sex/age/region inputs; slots sorted by date only; asks for the office instead of guessing; "Unfair or biased" report.</p></div>
+    </div>
+    <div class="row" style="flex:1;gap:12px;align-items:flex-start">
+      <div><div class="phone h380"><img src="../screenshots/24-why.png" alt=""></div><div class="cap">Why panel</div></div>
+      <div><div class="phone h380"><img src="../screenshots/27-privacy.png" alt=""></div><div class="cap">Privacy sheet</div></div>
+    </div>
+  </div>
+  <div class="foot"><span>Final Defense · DFA Passport Mobile</span><span>13</span></div>
+</section>
+
+<!-- 14 ARCHITECTURE -->
+<section class="slide">
+  <div class="kicker">Part 4 · Architectural &amp; Ethical Impact Brief</div>
+  <h1>Data flows through a confirmation gate</h1>
+  <div class="row grow" style="gap:28px;align-items:center">
+    <img src="dataflow.svg" alt="Data flow: user, mobile app, AI layer, data sources, with a confirmation gate" style="width:820px">
+    <div class="col" style="flex:1;gap:12px">
+      <p style="font-size:15px"><strong>AI layer</strong> reads only official requirement, fee and slot lists.</p>
+      <p style="font-size:15px"><strong>Profile data</strong> reaches it only for the expiry rule or if "Use my profile" is on.</p>
+      <p style="font-size:15px"><strong>Actions</strong> (slot, autofill) stop at the <span style="color:var(--warn);font-weight:700">confirmation gate</span> and hand off to the normal, editable booking flow.</p>
+      <p style="font-size:15px"><strong>Cognitive load:</strong> lists ≤ 7 items, one primary action per answer, one suggestion at a time.</p>
+    </div>
+  </div>
+  <div class="foot"><span>Final Defense · DFA Passport Mobile</span><span>14</span></div>
+</section>
+
+<!-- 15 METHOD -->
+<section class="slide">
+  <div class="kicker">Part 5 · Usability testing</div>
+  <h1>Protocol: same tasks, both versions, real phones</h1>
+  <div class="row grow" style="gap:28px">
+    <div class="col" style="flex:1;gap:12px">
+      <div class="card"><h2>Design</h2><p>Moderated, within-subjects, counterbalanced (odd: Midterm first). Mobile browser on participants' phones; think-aloud; ≈25 min.</p></div>
+      <div class="card"><h2>Participants</h2><p id="m-participants">Adults 18+ planning a passport application; first-time and renewal; ≥ 1 aged 40+.</p></div>
+      <div class="card"><h2>Targets</h2><p>TCR ≥ 90 % · ToT ≤ expected · ≤ 1 error/task · SUS &gt; 78.0 · 0 WCAG violations</p></div>
+    </div>
+    <table style="flex:1.4">
+      <tr><th>Task</th><th>Read to participant</th><th>Expected</th></tr>
+      <tr><td><strong>T1</strong></td><td>Book a renewal at DFA Iloilo on the earliest date; pay by e-wallet</td><td class="n">120 s</td></tr>
+      <tr><td><strong>T2</strong></td><td>Cancel Jose's December 9 appointment</td><td class="n">45 s</td></tr>
+      <tr><td><strong>T3</strong></td><td>Find renewal documents and keep the list</td><td class="n">60 s</td></tr>
+      <tr><td><strong>T4</strong> <span class="badge">AI</span></td><td>Ask for the earliest DFA Cebu slot, open the proposal, turn off chat history (Final only)</td><td class="n">75 s</td></tr>
+    </table>
+  </div>
+  <div class="foot"><span>Final Defense · DFA Passport Mobile</span><span>15</span></div>
+</section>
+
+<!-- 16 RESULTS -->
+<section class="slide">
+  <div class="kicker">Part 5 · Results</div>
+  <h1>Metric comparison matrix</h1>
+  <div id="res-pending"></div>
+  <div class="row" style="gap:14px;margin-bottom:14px" id="tiles"></div>
+  <table id="matrix"></table>
+  <div class="foot"><span>Final Defense · DFA Passport Mobile</span><span>16</span></div>
+</section>
+
+<!-- 17 ITERATION -->
+<section class="slide">
+  <div class="kicker">Part 5 · Empirical iteration</div>
+  <h1>What testing changed</h1>
+  <div class="row grow" style="gap:28px">
+    <div class="col" style="flex:1.4" id="findings"></div>
+    <div class="col" style="flex:1;gap:12px">
+      <div class="card"><h2>Pre-test audit fixes</h2><p>Automated WCAG scan of 42 app states: raised 5 control types from 40 → 48 px (segmented buttons, chat feedback, AI notice link, snackbar action, inline Terms link) → <strong>0</strong> targets under 44 px; <strong>0</strong> contrast failures in both themes.</p></div>
+      <div class="card"><h2>Next steps</h2><ul style="font-size:15px"><li>Group booking with per-applicant details</li><li>Filipino-language assistant answers</li><li>Production AI: grounded LLM + fairness evaluation, Data Privacy Act assessment</li></ul></div>
+    </div>
+  </div>
+  <div class="foot"><span>Final Defense · DFA Passport Mobile</span><span>17</span></div>
+</section>
+
+<!-- 18 THANK YOU -->
+<section class="slide dark">
+  <div class="row grow" style="align-items:center;gap:56px">
+    <div class="grow">
+      <div class="kicker">Thank you</div>
+      <h1 style="font-size:56px">Questions?</h1>
+      <p style="font-size:20px;max-width:620px">Faster to book, easier to manage, and an assistant that always shows its work — and asks before it acts.</p>
+      <div class="col" style="margin-top:32px;gap:8px">
+        <p style="font-size:15px"><strong>Deliverable 2</strong> · Figma prototype: <span id="figma-url2">[paste public Figma prototype link]</span></p>
+        <p style="font-size:15px"><strong>Deliverable 3</strong> · Usability Testing Dataset &amp; Metric Summary (PDF)</p>
+        <p style="font-size:15px"><strong>Deliverable 4</strong> · Emerging HCI Architectural &amp; Ethical Impact Brief (PDF)</p>
+      </div>
+    </div>
+    <div class="phone h500"><img src="../screenshots/34-assistant-dark.png" alt=""></div>
+  </div>
+  <div class="foot"><span>Ganon · Laurente · Sabarillo · Layson</span><span>18</span></div>
+</section>
+
+<script src="../data/figma-link.js"></script>
+<script src="../data/results.js"></script>
+<script>
+const R = window.USABILITY_RESULTS;
+const f1 = (v, s = '') => v == null ? '—' : (Math.round(v * 10) / 10).toFixed(1) + s;
+const d = (a, b, s) => a == null || b == null ? '—' : (b - a >= 0 ? '+' : '−') + ' ' + Math.abs(b - a).toFixed(1) + s;
+const m = R?.midterm || {}, f = R?.final || {};
+if (!R || !R.participants) document.getElementById('res-pending').innerHTML = '<span class="pending">Usability sessions not yet run — export results.js from the usability kit into final/data/ and rebuild this PDF.</span>';
+else document.getElementById('m-participants').textContent = `${R.participants} participants: adults 18+ planning a passport application; first-time and renewal applicants.`;
+const tile = (v, l) => `<div class="tile"><div class="v">${v}</div><div class="l">${l}</div></div>`;
+document.getElementById('tiles').innerHTML = tile(f1(f.tcr, '%'), 'Final task completion') + tile(f1(f.tot, ' s'), 'Final mean time-on-task') + tile(f1(f.sus), 'Final mean SUS (target > 78)') + tile('8 → 0', 'WCAG contrast violations (measured)');
+document.getElementById('matrix').innerHTML = `<tr><th>Metric</th><th style="text-align:right">Midterm baseline</th><th style="text-align:right">Final mobile</th><th style="text-align:right">Delta</th><th>Iterative UX adjustment implemented</th></tr>
+ <tr><td><strong>Task completion rate</strong></td><td class="n">${f1(m.tcr, '%')}</td><td class="n">${f1(f.tcr, '%')}</td><td class="n">${d(m.tcr, f.tcr, ' pts')}</td><td>14-step booking → 4 steps with a sticky action bar; cancel from the Appointments tab instead of code + email lookup</td></tr>
+ <tr><td><strong>Avg time-on-task</strong></td><td class="n">${f1(m.tot, ' s')}</td><td class="n">${f1(f.tot, ' s')}</td><td class="n">${d(m.tot, f.tot, ' s')}</td><td>Bottom navigation bar + FAB; AI autofill and slot proposals pre-fill forms</td></tr>
+ <tr><td><strong>Errors per task</strong></td><td class="n">${f1(m.err)}</td><td class="n">${f1(f.err)}</td><td class="n">${d(m.err, f.err, '')}</td><td>Inline validation on blur, digits-only phone field, Full/Closed date labels, Undo</td></tr>
+ <tr><td><strong>Mean SUS</strong></td><td class="n">${f1(m.sus)}</td><td class="n">${f1(f.sus)}</td><td class="n">${d(m.sus, f.sus, ' pts')}</td><td>48 dp targets in the thumb zone; consistent Material 3 components; dark theme</td></tr>
+ <tr><td><strong>WCAG contrast issues</strong></td><td class="n">8 flagged</td><td class="n">0 flagged</td><td class="n">− 8</td><td>Light/dark colour-role pairs, all text ≥ 4.5 : 1 (automated scan, 33 vs 42 states)</td></tr>`;
+const fi = (R?.findings || []).slice(0, 4);
+document.getElementById('findings').innerHTML = fi.length ? fi.map((x, i) => `<div class="card"><h2><span class="num" style="width:24px;height:24px;font-size:13px;margin-right:8px">${i + 1}</span>${x.issue}</h2><p><strong>Evidence:</strong> ${x.evidence || '—'}</p><p><strong>Change:</strong> ${x.fix || '—'} ${x.status ? '· ' + x.status : ''}</p></div>`).join('')
+  : '<div class="card"><h2>Findings from the sessions</h2><p class="pending">Add findings in the usability kit (Results → Key findings &amp; iteration log), export results.js, and rebuild — the top four appear here.</p></div>';
+if (window.FIGMA_URL) { document.getElementById('figma-url').textContent = window.FIGMA_URL; document.getElementById('figma-url2').textContent = window.FIGMA_URL; }
+</script>
+</body>
+</html>
