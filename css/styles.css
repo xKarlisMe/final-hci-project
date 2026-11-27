@@ -45,7 +45,7 @@
 /* Constrain cancellation dialogs and size responsive group review rows. */
 .modal-page{grid-template-columns:minmax(0,1fr);justify-items:center}.dialog{width:100%;max-width:608px;min-width:0}.applicant-review-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;font-size:14px;line-height:21px}.applicant-review-row p{font-size:14px;line-height:21px}@media(max-width:599px){.applicant-review-row{grid-template-columns:1fr}}
 /* Align booking actions and style supplementary workflow steps and status content. */
-.intro-screen .actions,.consent-screen .actions,.confirmation-screen .actions,.review-screen .actions{justify-content:flex-start}.old-step{border:0;background:transparent;min-height:48px;padding:4px 8px}.old-step.current{background:var(--soft);border:0;padding:4px 8px;font-weight:500}.old-step.done{background:transparent}.sidebar:has(.old-step) ol{gap:8px}.sidebar:has(.old-step)>.note{padding:8px 12px;font-size:14px}.sidebar:has(.old-step)>.note p{font-size:12px;line-height:18px;margin-top:8px}.intro-top{display:flex;justify-content:space-between;gap:16px}.intro-top small{font-size:13px;line-height:28px;color:var(--muted)}.calendar-symbol{font-size:24px;line-height:28px;color:var(--link)}.policy>.btn{justify-self:start;min-width:420px;max-width:100%;background:var(--soft);border:0;color:var(--link)}@media(max-width:599px){.policy>.btn{min-width:0;width:100%}}
+.intro-screen .actions,.consent-screen .actions,.confirmation-screen .actions,.review-screen .actions{justify-content:flex-start}.old-step{border:0;background:transparent;min-height:48px;padding:4px 8px}.old-step.current{background:var(--soft);border:0;padding:4px 8px;font-weight:500}.old-step.done{background:transparent}.sidebar:has(.old-step) ol{gap:8px}.sidebar:has(.old-step)>.note{padding:8px 12px;font-size:14px}.sidebar:has(.old-step)>.note p{font-size:12px;line-height:18px;margin-top:8px}.intro-top{display:flex;justify-content:space-between;gap:16px}.intro-top small{font-size:13px;line-height:28px;color:var(--muted)}.calendar-symbol{font-size:24px;line-height:28px;color:var(--link)}.policy>.btn{justify-self:start;min-width:350px;max-width:100%;height:56px;padding:12px 24px;font-size:16px}@media(max-width:599px){.policy>.btn{min-width:0;width:100%}}
 /* Highlight the selected passport processing speed. */
 .processing input:checked+.btn{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 0 0 3px #d8e8f5,inset 0 0 0 1px var(--blue)}
 /* Style the calendar summary after a day is selected. */
@@ -103,7 +103,7 @@
 /* Move the order summary above the payment channels when the columns collapse. */
 @media(max-width:850px){.merchant-grid{grid-template-columns:minmax(0,1fr)}.merchant-summary{position:static}.merchant-summary{grid-row:1}}
 /* Stack the merchant controls, transaction details, and receipt actions on phones. */
-@media(max-width:599px){.demo-notice{align-items:flex-start;flex-direction:column;gap:4px;padding:12px}.merchant-channel-tabs button{flex-basis:100%}.merchant-transaction-grid{grid-template-columns:minmax(0,1fr);margin:12px}.merchant-brand-row{padding:14px}.merchant-provider-surface>p,.merchant-provider-instructions,.merchant-qr-preview{margin-left:12px;margin-right:12px}.merchant-actions{flex-direction:column}.merchant-actions .btn{width:100%}.merchant-receipt{padding:18px}.receipt-heading{align-items:flex-start;flex-wrap:wrap}.receipt-heading .demo-pill{margin-left:70px}.receipt-details{margin-top:10px}.merchant-receipt .actions .btn{width:100%}}
+@media(max-width:599px){.demo-notice{align-items:flex-start;flex-direction:column;gap:4px;padding:12px}.merchant-channel-tabs button{flex-basis:100%}.merchant-transaction-grid{grid-template-columns:minmax(0,1fr);margin:12px}.merchant-brand-row{padding:14px}.merchant-provider-surface>p,.merchant-provider-instructions,.merchant-qr-preview{margin-left:12px;margin-right:12px}.merchant-actions{flex-direction:column}.merchant-actions .btn{width:100%;flex:none;min-height:52px}.merchant-receipt{padding:18px}.receipt-heading{align-items:flex-start;flex-wrap:wrap}.receipt-heading .demo-pill{margin-left:70px}.receipt-details{margin-top:10px}.merchant-receipt .actions .btn{width:100%}}
 
 /* Keep native dialogs and short landscape screens usable while content scrolls. */
 @media screen {
@@ -493,36 +493,40 @@
   font-size: 16px;
 }
 
-.gateway .terms-link,
-.gateway .type-buttons .btn {
+/* Shared button feedback across the booking flow: every enabled button gets the
+   same smooth hover lift, pressed state and focus outline. Primary buttons keep
+   their darker blue hover and secondary buttons their light blue hover (.btn:hover rules). */
+.btn:not(:disabled):not(.disabled) {
   transition: background-color .15s ease, box-shadow .15s ease, transform .15s ease;
 }
 
-.gateway .terms-link:hover,
-.gateway .type-buttons .btn:hover {
-  background: #e4f0ff;
+.btn:not(:disabled):not(.disabled):hover {
   box-shadow: 0 4px 12px rgba(16, 58, 103, .15);
   transform: translateY(-1px);
 }
 
-.gateway .terms-link:active,
-.gateway .type-buttons .btn:active {
+.btn:not(:disabled):not(.disabled):active {
   transform: translateY(0);
   box-shadow: none;
 }
 
-.gateway .terms-link:focus-visible,
-.gateway .type-buttons .btn:focus-visible {
+.btn:focus-visible {
   outline: 3px solid #266fab;
   outline-offset: 3px;
 }
 
-.gateway .terms-link .terms-arrow {
+/* Arrows nudge in the direction they point. */
+.btn .terms-arrow,
+.btn .back-arrow {
   transition: transform .15s ease;
 }
 
-.gateway .terms-link:hover .terms-arrow {
+.btn:hover .terms-arrow {
   transform: translateX(3px);
+}
+
+.btn:hover .back-arrow {
+  transform: translateX(-3px);
 }
 
 /* Follow the Start buttons' smaller text on tablets and full width on phones. */
@@ -544,15 +548,135 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .gateway .terms-link,
-  .gateway .type-buttons .btn,
-  .gateway .terms-link .terms-arrow {
-    transition: none;
+  .btn,
+  .btn .terms-arrow,
+  .btn .back-arrow {
+    transition: none !important;
   }
 
-  .gateway .terms-link:hover,
-  .gateway .type-buttons .btn:hover,
-  .gateway .terms-link:hover .terms-arrow {
-    transform: none;
+  .btn:hover,
+  .btn:hover .terms-arrow,
+  .btn:hover .back-arrow {
+    transform: none !important;
   }
+}
+
+/* Confirmation screen: appointment code with a Copy button beside it (stacked on phones). */
+.code-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 12px;
+}
+
+.code-row .code {
+  flex: 1 1 260px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.copy-code {
+  flex: 0 0 auto;
+  min-height: 52px;
+  min-width: 252px; /* keeps the width steady when the label switches to "Copied!" */
+  align-self: center;
+}
+
+.copy-code .check-icon,
+.copy-code.copied .copy-icon {
+  display: none;
+}
+
+.copy-code.copied .check-icon {
+  display: block;
+}
+
+/* Success feedback reuses the success-note green. */
+.btn.secondary.copy-code.copied,
+.btn.secondary.copy-code.copied:hover {
+  background: #e5f7ed;
+  border-color: #2e7d55;
+  color: #1d4635;
+}
+
+.copy-status {
+  min-height: 21px;
+  margin-top: 8px;
+  font-size: 14px;
+  line-height: 21px;
+  font-weight: 600;
+  color: #1d4635;
+}
+
+.copy-status:empty {
+  min-height: 0;
+  margin-top: 0;
+}
+
+.copy-status.field-error {
+  color: #be2338;
+}
+
+@media screen and (max-width: 599px) {
+  .code-row .code {
+    flex-basis: 100%;
+  }
+
+  .copy-code {
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+@media screen and (max-width: 359px) {
+  .code-row .code {
+    font-size: 16px;
+    letter-spacing: .5px;
+    padding-inline: 10px;
+  }
+
+  .copy-code {
+    font-size: 14px;
+    padding-inline: 10px;
+  }
+}
+
+/* View Appointment: full record cards built from the saved booking. */
+.appointment-record .record-subtitle {
+  margin-top: -4px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--heading);
+}
+
+.appointment-record .record-group {
+  display: grid;
+  gap: 8px;
+  padding-top: 16px;
+  margin-top: 16px;
+  border-top: 1px solid #e4ebf2;
+}
+
+.appointment-record .record-group h4 {
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--link);
+}
+
+.appointment-record.lead-applicant {
+  border-color: #b3d3f1;
+  background: #f7fbff;
+}
+
+.appointment-record dd.not-provided {
+  color: var(--muted);
+  font-weight: 500;
+  font-style: italic;
+}
+
+.appointment-record-note {
+  margin-bottom: 0;
 }

@@ -489,7 +489,9 @@
 
   // Restore processing and provider choices when their controls exist, then refresh the current fee summary.
   function initializePayment() {
-    if (!document.querySelector('.pay-summary')) return;
+    // The merchant page reuses the pay-summary class but has no fee controls; recalculating there
+    // would overwrite the saved processing type, applicant count and total with defaults.
+    if (!document.querySelector('.pay-summary') || document.querySelector('.merchant-summary')) return;
     const savedProcessing = getStoredValue('payment', 'processing');
     if (savedProcessing) {
       const option = document.querySelector(`.pay-summary input[name="processing"][value="${CSS.escape(savedProcessing)}"]`);
@@ -871,13 +873,329 @@
       applicants: getStoredValue('payment', 'applicants') || (mode === 'group' ? 2 : 1),
       ...(mode === 'group' ? { applicantDetails: collectGroupApplicantDetails(Number(getStoredValue('payment', 'applicants')) || 2) } : {}),
       processing: getStoredValue('payment', 'processing') || 'regular',
-      total: getStoredValue('payment', 'total')
+      total: getStoredValue('payment', 'total'),
+      // Full copy of every booking-form answer, so View Appointment can show everything submitted.
+      submission: collectSubmissionSnapshot(mode),
+      submittedAt: new Date().toISOString()
     };
 
     records.push(record);
     saveAppointmentRecords(records);
     storeValue('payment', 'appointment-code', code);
     return record;
+  }
+
+  // Draft-storage pages that make up each booking flow (group Step 3 saves under group-application.html).
+  const bookingPages = {
+    individual: {
+      schedule: 'appointment-schedule.html',
+      personal: 'applicant-family.html',
+      application: 'application-contact.html',
+      review: 'review-payment.html'
+    },
+    group: {
+      schedule: 'group-site.html',
+      personal: 'group-personal.html',
+      application: 'group-application.html',
+      review: 'group-review.html'
+    }
+  };
+
+  // Copy every stored booking answer for this flow, plus payment and group-size values, into one object.
+  function collectSubmissionSnapshot(mode) {
+    const pageNames = [...Object.values(bookingPages[mode] || bookingPages.individual), 'payment', 'group-booking'];
+    const pages = {};
+    pageNames.forEach((page) => {
+      const values = getStoredPageValues(page);
+      if (Object.keys(values).length) pages[page] = values;
+    });
+    return { version: 1, pages };
+  }
+
+  // Fields that are consent ticks or internal navigation state rather than applicant information.
+  const hiddenSubmissionFields = new Set([
+    'review-ack', 'terms', 'verification',
+    'payment:return-url', 'payment:confirmation-url', 'payment:mode', 'payment:appointment-code',
+    'payment:status', 'payment:applicants', 'group-booking:applicant-count'
+  ]);
+
+  // Turn a stored field key into a readable label for anything the section layout does not name.
+  function humanizeFieldKey(key) {
+    return key.replace(/[-_]+/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase());
+  }
+
+  // Build the full View Appointment sections from a looked-up record. Returns { sections, complete }.
+  function buildAppointmentSections(record) {
+    const isGroup = record.mode === 'group';
+    const pages = bookingPages[isGroup ? 'group' : 'individual'];
+    const complete = Boolean(record.submission?.pages);
+    let snapshot = record.submission?.pages || {};
+
+    // Older group records only kept per-applicant fields; map them back onto their pages.
+    if (!complete && isGroup && Array.isArray(record.applicantDetails)) {
+      const merged = {};
+      record.applicantDetails.forEach((applicant) => Object.assign(merged, applicant.fields || {}));
+      snapshot = { [pages.personal]: merged, [pages.application]: merged };
+    }
+
+    const used = new Set();
+    const get = (page, key) => {
+      used.add(`${page}:${key}`);
+      const value = snapshot[page]?.[key];
+      return value === null || value === undefined || String(value).trim() === '' ? null : value;
+    };
+    const yesNo = (value) => (value === 'yes' ? 'Yes' : value === 'no' ? 'No' : value);
+    const join = (...parts) => parts.filter(Boolean).join(' ') || null;
+    const birthDate = (page, prefix) => {
+      const month = get(page, `${prefix}dob-month`);
+      const day = get(page, `${prefix}dob-day`);
+      const year = get(page, `${prefix}dob-year`);
+      return month && day && year ? `${month} ${day}, ${year}` : null;
+    };
+    const occupation = (page, prefix) => {
+      const value = get(page, `${prefix}occupation`);
+      const other = get(page, `${prefix}occupation-other`);
+      return value === 'OTHERS' && other ? `Others: ${other}` : value;
+    };
+
+    // Create one card (or a sub-group inside a card) with a heading and a definition list.
+    const makeList = (rows, columns) => {
+      const list = document.createElement('dl');
+      list.className = columns === 3 ? 'summary-grid three' : 'summary-grid';
+      // Older records never stored most fields, so leave those rows out rather than calling them "Not provided".
+      const shown = complete ? rows : rows.filter(([, value]) => value !== null && value !== undefined && String(value).trim() !== '');
+      shown.forEach(([label, value]) => {
+        const row = document.createElement('div');
+        const term = document.createElement('dt');
+        const detail = document.createElement('dd');
+        term.textContent = label;
+        const hasValue = value !== null && value !== undefined && String(value).trim() !== '';
+        detail.textContent = hasValue ? String(value) : 'Not provided';
+        if (!hasValue) detail.classList.add('not-provided');
+        row.append(term, detail);
+        list.append(row);
+      });
+      return list;
+    };
+    const hasAnyValue = (rows) => rows.some(([, value]) => value !== null && value !== undefined && String(value).trim() !== '');
+    const sections = [];
+    const addSection = (title, rows, columns) => {
+      // Older records show only the sections they actually contain.
+      if (!complete && !hasAnyValue(rows)) return null;
+      const section = document.createElement('section');
+      section.className = 'chunk appointment-record';
+      const heading = document.createElement('h3');
+      heading.textContent = title;
+      section.append(heading, makeList(rows, columns));
+      sections.push(section);
+      return section;
+    };
+    const addGroupedSection = (title, subtitle, groups, className) => {
+      const visible = groups.filter(([, rows]) => complete || hasAnyValue(rows));
+      if (!visible.length) return;
+      const section = document.createElement('section');
+      section.className = `chunk appointment-record ${className || ''}`.trim();
+      const heading = document.createElement('h3');
+      heading.textContent = title;
+      section.append(heading);
+      if (subtitle) {
+        const note = document.createElement('p');
+        note.className = 'record-subtitle';
+        note.textContent = subtitle;
+        section.append(note);
+      }
+      visible.forEach(([groupTitle, rows]) => {
+        const group = document.createElement('div');
+        group.className = 'record-group';
+        const groupHeading = document.createElement('h4');
+        groupHeading.textContent = groupTitle;
+        group.append(groupHeading, makeList(rows));
+        section.append(group);
+      });
+      sections.push(section);
+    };
+
+    const P = pages.personal;
+    const A = pages.application;
+    const S = pages.schedule;
+
+    addSection(isGroup ? 'Group booking reference' : 'Lookup details', [
+      [isGroup ? 'Group appointment code' : 'Appointment code', record.code],
+      ['Registered email', record.email],
+      ...(isGroup ? [['Number of applicants', record.applicants || get('payment', 'applicants')]] : [])
+    ]);
+
+    addSection(isGroup ? 'Shared appointment schedule' : 'Appointment schedule', [
+      ['Region', get(S, 'region')],
+      ['Country / SAR', get(S, 'country')],
+      ['DFA office', get(S, 'office') || record.office],
+      ['Appointment date', get(S, 'appointment-date') || record.date],
+      ['Appointment time', get(S, 'appointment-time') || record.time]
+    ], 3);
+
+    // Field groups for the lead applicant (individual applicant or group booking representative).
+    const fatherKeys = isGroup ? ['field-42', 'field-43', 'field-44'] : ['field-11', 'field-12', 'field-13'];
+    const motherKeys = isGroup ? ['field-45', 'field-46', 'field-47'] : ['field-14', 'field-15', 'field-16'];
+    const leadGroups = [
+      ['Personal information', [
+        ['Last name', get(P, 'last-name')],
+        ['Given name', get(P, 'given-name')],
+        ['Middle name', get(P, 'middle-name')],
+        ['Date of birth', birthDate(P, '')],
+        ['Sex', get(P, 'sex')],
+        ['Civil status', get(P, 'civil-status')]
+      ]],
+      ['Contact details', [
+        ['Mobile number', get(P, 'mobile') || record.mobile],
+        ['Email address', get(P, 'email') || record.email]
+      ]],
+      ['Family information', [
+        ['Father’s last name', get(P, fatherKeys[0])],
+        ['Father’s given name', get(P, fatherKeys[1])],
+        ['Father’s middle name', get(P, fatherKeys[2])],
+        ['Mother’s maiden last name', get(P, motherKeys[0])],
+        ['Mother’s given name', get(P, motherKeys[1])],
+        ['Mother’s maiden middle name', get(P, motherKeys[2])]
+      ]],
+      ['Application details', [
+        ['Application type', get(A, 'application-type')],
+        ['Citizenship', get(A, 'citizenship')],
+        ['Foreign passport holder', yesNo(get(A, 'foreign-passport'))]
+      ]],
+      ['Residential address', [
+        ['House and street', get(A, 'street')],
+        ['City / Municipality', get(A, 'city')],
+        ['Province', get(A, 'province')],
+        ['Postal code', get(A, 'postal-code')]
+      ]],
+      ['Work details', [
+        ['Occupation', occupation(A, '')],
+        ['Office telephone', get(A, 'office-phone')]
+      ]],
+      ['Emergency contact', [
+        ['Contact person', get(A, 'emergency-name')],
+        ['Contact number', get(A, 'emergency-mobile')]
+      ]]
+    ];
+
+    if (!isGroup) {
+      // Individual bookings: one card per topic, matching the existing overview cards.
+      // Older records only kept the name and mobile, so they keep the original single card.
+      if (complete) leadGroups.forEach(([title, rows]) => addSection(title, rows));
+      else addSection('Applicant information', [['Applicant', record.applicant], ['Contact number', record.mobile]]);
+    } else {
+      addSection('Group contact person', [
+        ['Given name', get(A, 'field-70')],
+        ['Last name', get(A, 'field-71')],
+        ['Mobile number', get(A, 'field-72')],
+        ['Email address', get(A, 'field-73')]
+      ]);
+
+      const leadName = join(get(P, 'given-name'), get(P, 'middle-name'), get(P, 'last-name')) || record.applicant;
+      addGroupedSection('Applicant 1 · Booking representative', leadName, leadGroups, 'applicant-record lead-applicant');
+
+      const count = Math.max(2, Number(record.applicants || get('payment', 'applicants')) || 2);
+      for (let index = 2; index <= count; index++) {
+        const prefix = `applicant-${index}-`;
+        // Names are entered on Step 2 and repeated under "Other applicants" on Step 3; read both, prefer Step 2.
+        const contactGiven = get(A, `group-member-${index}-given`);
+        const contactLast = get(A, `group-member-${index}-last`);
+        const given = get(P, `${prefix}given`) || contactGiven;
+        const last = get(P, `${prefix}last`) || contactLast;
+        const middle = get(P, `${prefix}middle`);
+        addGroupedSection(`Applicant ${index} · Group member`, join(given, middle, last), [
+          ['Personal information', [
+            ['Last name', last],
+            ['Given name', given],
+            ['Middle name', middle],
+            ['Date of birth', birthDate(P, prefix)],
+            ['Sex', get(P, `${prefix}sex`)],
+            ['Civil status', get(P, `${prefix}civil-status`)]
+          ]],
+          ['Contact details', [
+            ['Mobile number', get(A, `${prefix}contact-2`)],
+            ['Email address', get(A, `${prefix}contact-3`)]
+          ]],
+          ['Family information', [
+            ['Father’s last name', get(P, `${prefix}family-1`)],
+            ['Father’s given name', get(P, `${prefix}family-0`)],
+            ['Father’s middle name', get(P, `${prefix}family-4`)],
+            ['Mother’s maiden last name', get(P, `${prefix}family-3`)],
+            ['Mother’s given name', get(P, `${prefix}family-2`)],
+            ['Mother’s maiden middle name', get(P, `${prefix}family-5`)]
+          ]],
+          ['Application details', [
+            ['Application type', get(A, `${prefix}application-0`)],
+            ['Citizenship', get(A, `${prefix}application-1`)],
+            ['Foreign passport holder', yesNo(get(A, `${prefix}foreign-passport`))]
+          ]],
+          ['Residential address', [
+            ['House and street', get(A, `${prefix}contact-0`)],
+            ['City / Municipality', get(A, `${prefix}contact-1`)],
+            ['Province', get(A, `${prefix}province`)],
+            ['Postal code', get(A, `${prefix}postal-code`)]
+          ]],
+          ['Work details', [
+            ['Occupation', occupation(A, prefix)],
+            ['Office telephone', get(A, `${prefix}office-phone`)]
+          ]],
+          ['Emergency contact', [
+            ['Contact person', get(A, `${prefix}application-2`)],
+            ['Contact number', get(A, `${prefix}application-3`)]
+          ]]
+        ], 'applicant-record');
+      }
+    }
+
+    // Payment details saved at checkout.
+    const processing = get('payment', 'processing') || record.processing;
+    const total = Number(get('payment', 'total') || record.total);
+    const provider = get('payment', 'provider');
+    const channel = get('payment', 'channel');
+    const paymentSection = addSection('Payment summary', [
+      ['Payment status', processing ? `Paid · ${processing === 'expedited' ? 'Expedited' : 'Regular'} processing` : null],
+      ['Payment method', join(provider, channel ? `(${humanizeFieldKey(String(channel))})` : null)],
+      [isGroup ? 'Total group fees' : 'Total fees', Number.isFinite(total) && total > 0 ? formatPeso(total) : null],
+      ['Payment reference', get('payment', 'demo-reference')],
+      ['Transaction ID', get('payment', 'demo-transaction-id')]
+    ]);
+    if (isGroup && paymentSection) {
+      const warning = document.createElement('p');
+      warning.textContent = 'Cancelling a group booking affects every applicant. Paid fees are non-transferable and non-refundable.';
+      paymentSection.append(warning);
+    }
+
+    // Anything stored that the layout above does not name is still shown, so no answer is dropped.
+    const leftovers = [];
+    Object.entries(snapshot).forEach(([page, values]) => {
+      Object.entries(values || {}).forEach(([key, value]) => {
+        if (used.has(`${page}:${key}`) || hiddenSubmissionFields.has(key) || hiddenSubmissionFields.has(`${page}:${key}`)) return;
+        if (value === null || value === '' || typeof value === 'boolean' || typeof value === 'object') return;
+        // Applicants beyond the current count (removed during booking) are not part of this appointment.
+        const applicantNumber = Number(key.match(/^(?:applicant|group-member)-(\d+)-/)?.[1]);
+        if (applicantNumber && applicantNumber > (Number(record.applicants) || 2)) return;
+        leftovers.push([humanizeFieldKey(key), value]);
+      });
+    });
+    if (complete && leftovers.length) addSection('Other submitted information', leftovers);
+
+    return { sections, complete };
+  }
+
+  // Replace the details template's sample sections with the looked-up record's full information.
+  function renderFullAppointmentDetails(record) {
+    const panel = document.querySelector('main .panel');
+    const actions = panel?.querySelector(':scope > .actions');
+    if (!panel || !actions || !record?.code) return;
+    const { sections, complete } = buildAppointmentSections(record);
+    panel.querySelectorAll(':scope > section.chunk').forEach((section) => section.remove());
+    if (!complete) {
+      const note = document.createElement('p');
+      note.className = 'note appointment-record-note';
+      note.textContent = 'This appointment was saved before full booking details were recorded, so only the details below are available.';
+      sections.unshift(note);
+    }
+    sections.forEach((section) => panel.insertBefore(section, actions));
   }
 
   // Match the entered code and registered email against local records, then open the matching details page or display an error.
@@ -988,6 +1306,8 @@
       if (record?.processing && label === 'paymentstatus') detail.textContent = `Paid · ${record.processing === 'expedited' ? 'Expedited' : 'Regular'} processing`;
       if (record?.total && label === 'totalfees' || record?.total && label === 'totalgroupfees') detail.textContent = formatPeso(record.total);
     });
+    // After a verified lookup, show every detail saved with the appointment instead of the template's sample cards.
+    if (record?.code && code && record.code.toUpperCase() === String(code).toUpperCase()) renderFullAppointmentDetails(record);
   }
 
   // Complete the simulated checkout once per page view, register a local appointment when possible, and reveal the demo receipt.
@@ -1026,10 +1346,121 @@
   function initializeConfirmation() {
     if (!document.querySelector('body.confirmation-screen')) return;
     ensureBaselineAppointments();
+    initializeCopyCode();
+    initializeViewNewAppointment();
     const code = getStoredValue('payment', 'appointment-code');
     if (!code) return;
     const codeElement = document.querySelector('.code');
     if (codeElement) codeElement.textContent = code;
+  }
+
+  // One-time handoff from the confirmation screen to View Appointment. Kept in this tab's
+  // sessionStorage (never in the URL), outside the booking-draft prefix, read once, then deleted.
+  const lookupHandoffKey = 'dfa-lookup-handoff:v1';
+  const lookupHandoffMaxAgeMs = 10 * 60 * 1000;
+
+  // On "View Appointment", hand over the code shown on screen and the email saved on that exact record.
+  function initializeViewNewAppointment() {
+    const link = document.querySelector('#view-new-appointment');
+    if (!link) return;
+    link.addEventListener('click', () => {
+      try {
+        sessionStorage.removeItem(lookupHandoffKey);
+        const code = document.querySelector('.code')?.textContent.trim().toUpperCase();
+        // Take the email from the stored record for this code, so the pair always belongs to the same appointment.
+        const record = code && getAppointmentRecords().find((item) => item.code?.trim().toUpperCase() === code);
+        if (!record?.email) return;
+        sessionStorage.setItem(lookupHandoffKey, JSON.stringify({ code, email: record.email, createdAt: Date.now() }));
+      } catch {
+        // Without storage the link still opens View Appointment; the user can type the details.
+      }
+    });
+  }
+
+  // On View Appointment, fill the code and email from a fresh handoff. The usual verification
+  // checkbox and lookupAppointment() check still run before any details are shown.
+  function applyLookupHandoff() {
+    const codeInput = document.querySelector('#appointment-code');
+    const emailInput = document.querySelector('#lookup-email');
+    if (!codeInput || !emailInput) return;
+    let handoff = null;
+    try {
+      handoff = JSON.parse(sessionStorage.getItem(lookupHandoffKey) || 'null');
+      sessionStorage.removeItem(lookupHandoffKey);
+    } catch {
+      return;
+    }
+    const fresh = handoff && Date.now() - Number(handoff.createdAt) < lookupHandoffMaxAgeMs;
+    if (!fresh || typeof handoff.code !== 'string' || typeof handoff.email !== 'string') return;
+    if (!/^DFA-(IND|GRP)-\d{4}-\d{6}$/.test(handoff.code)) return;
+
+    codeInput.value = handoff.code;
+    emailInput.value = handoff.email;
+    [codeInput, emailInput].forEach((control) => {
+      saveControl(control);
+      clearMessage(control);
+    });
+
+    const note = document.createElement('p');
+    note.className = 'note success lookup-prefill-note';
+    note.setAttribute('role', 'status');
+    note.textContent = 'We filled in the appointment code and email from the booking you just confirmed. Tick the confirmation box, then select View appointment details.';
+    codeInput.closest('.chunk')?.before(note);
+    document.querySelector('#verification')?.focus();
+  }
+
+  // Copy text to the clipboard, falling back to a hidden textarea where the Clipboard API is unavailable (for example file:// pages).
+  async function copyTextToClipboard(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch {
+        // Fall through to the legacy method below.
+      }
+    }
+    const helper = document.createElement('textarea');
+    helper.value = text;
+    helper.setAttribute('readonly', '');
+    helper.style.position = 'fixed';
+    helper.style.opacity = '0';
+    document.body.append(helper);
+    helper.select();
+    let copied = false;
+    try {
+      copied = document.execCommand('copy');
+    } catch {
+      copied = false;
+    }
+    helper.remove();
+    return copied;
+  }
+
+  // Wire the confirmation screen's copy button to copy exactly the code shown on screen and announce the result.
+  function initializeCopyCode() {
+    const button = document.querySelector('.copy-code');
+    const codeElement = document.querySelector('.code');
+    const status = document.querySelector('#copy-code-status');
+    const label = button?.querySelector('.copy-label');
+    if (!button || !codeElement || !status || !label) return;
+    let resetTimer;
+    button.addEventListener('click', async () => {
+      const code = codeElement.textContent.trim();
+      const copied = code ? await copyTextToClipboard(code) : false;
+      clearTimeout(resetTimer);
+      button.classList.toggle('copied', copied);
+      label.textContent = copied ? 'Copied!' : 'Copy appointment code';
+      status.classList.toggle('field-error', !copied);
+      status.textContent = copied
+        ? 'Appointment code copied!'
+        : 'Could not copy automatically. Select the code above and copy it manually.';
+      resetTimer = setTimeout(() => {
+        button.classList.remove('copied');
+        label.textContent = 'Copy appointment code';
+        status.textContent = '';
+        status.classList.remove('field-error');
+      }, 3000);
+    });
   }
 
   // Populate the individual or group review screen from the saved booking steps.
@@ -1654,6 +2085,7 @@
     initializeGroupApplicants();
     ensureBaselineAppointments();
     restoreControls();
+    applyLookupHandoff();
     updateOccupationFields();
     initializeBirthdates();
     updateSiteDetails();
