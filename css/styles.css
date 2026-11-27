@@ -680,3 +680,101 @@
 .appointment-record-note {
   margin-bottom: 0;
 }
+
+/* Group booking, applicant by applicant: each applicant's fields sit in one labelled block
+   (Applicant 1 first, then Applicant 2, 3 ...), with white topic cards inside. */
+.applicant-list {
+  display: grid;
+  gap: 16px;
+  padding: 0;
+}
+
+.applicant-group,
+.additional > .chunk.applicant-group {
+  display: grid;
+  gap: 12px;
+  padding: 20px;
+  background: #f4f8fd;
+  border: 1px solid #b3d3f1;
+  border-radius: 14px;
+  scroll-margin-top: 24px;
+}
+
+.applicant-label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin: 0;
+  font-size: 18px;
+  line-height: 26px;
+  font-weight: 800;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--navy);
+}
+
+.applicant-label span {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: #dcebfa;
+  color: var(--link);
+  font-size: 12px;
+  line-height: 20px;
+  font-weight: 700;
+  letter-spacing: .04em;
+}
+
+/* Topic cards inside an additional applicant match the lead applicant's section cards. */
+.applicant-part,
+.applicant-review-list .record-group {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 16px 24px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.applicant-part > h3 {
+  font-size: 18px;
+  line-height: 26px;
+}
+
+.applicant-group > .remove-applicant {
+  justify-self: start;
+}
+
+.applicant-review-list {
+  display: grid;
+  gap: 16px;
+}
+
+.applicant-review-list .record-group h4 {
+  font-size: 16px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--heading);
+}
+
+.applicant-review-list .record-subtitle {
+  margin: 0;
+}
+
+@media screen and (max-width: 599px) {
+  .applicant-group,
+  .additional > .chunk.applicant-group {
+    padding: 14px 12px;
+  }
+
+  .applicant-part,
+  .applicant-review-list .record-group {
+    padding: 14px 16px;
+  }
+
+  .applicant-label {
+    font-size: 16px;
+    line-height: 24px;
+  }
+}

@@ -1038,9 +1038,9 @@
     const motherKeys = isGroup ? ['field-45', 'field-46', 'field-47'] : ['field-14', 'field-15', 'field-16'];
     const leadGroups = [
       ['Personal information', [
-        ['Last name', get(P, 'last-name')],
         ['Given name', get(P, 'given-name')],
         ['Middle name', get(P, 'middle-name')],
+        ['Last name', get(P, 'last-name')],
         ['Date of birth', birthDate(P, '')],
         ['Sex', get(P, 'sex')],
         ['Civil status', get(P, 'civil-status')]
@@ -1050,12 +1050,12 @@
         ['Email address', get(P, 'email') || record.email]
       ]],
       ['Family information', [
-        ['Father’s last name', get(P, fatherKeys[0])],
         ['Father’s given name', get(P, fatherKeys[1])],
         ['Father’s middle name', get(P, fatherKeys[2])],
-        ['Mother’s maiden last name', get(P, motherKeys[0])],
+        ['Father’s last name', get(P, fatherKeys[0])],
         ['Mother’s given name', get(P, motherKeys[1])],
-        ['Mother’s maiden middle name', get(P, motherKeys[2])]
+        ['Mother’s maiden middle name', get(P, motherKeys[2])],
+        ['Mother’s maiden last name', get(P, motherKeys[0])]
       ]],
       ['Application details', [
         ['Application type', get(A, 'application-type')],
@@ -1105,9 +1105,9 @@
         const middle = get(P, `${prefix}middle`);
         addGroupedSection(`Applicant ${index} · Group member`, join(given, middle, last), [
           ['Personal information', [
-            ['Last name', last],
             ['Given name', given],
             ['Middle name', middle],
+            ['Last name', last],
             ['Date of birth', birthDate(P, prefix)],
             ['Sex', get(P, `${prefix}sex`)],
             ['Civil status', get(P, `${prefix}civil-status`)]
@@ -1117,12 +1117,12 @@
             ['Email address', get(A, `${prefix}contact-3`)]
           ]],
           ['Family information', [
-            ['Father’s last name', get(P, `${prefix}family-1`)],
             ['Father’s given name', get(P, `${prefix}family-0`)],
             ['Father’s middle name', get(P, `${prefix}family-4`)],
-            ['Mother’s maiden last name', get(P, `${prefix}family-3`)],
+            ['Father’s last name', get(P, `${prefix}family-1`)],
             ['Mother’s given name', get(P, `${prefix}family-2`)],
-            ['Mother’s maiden middle name', get(P, `${prefix}family-5`)]
+            ['Mother’s maiden middle name', get(P, `${prefix}family-5`)],
+            ['Mother’s maiden last name', get(P, `${prefix}family-3`)]
           ]],
           ['Application details', [
             ['Application type', get(A, `${prefix}application-0`)],
@@ -1549,9 +1549,12 @@
       }
 
       const groupContact = 'group-application.html';
-      const contactDetails = [...document.querySelectorAll('section.chunk')].find((item) =>
-        item.querySelector(':scope > h3')?.textContent.trim() === 'Contact information'
-      );
+      // The group contact person is shared, so it has its own card after the applicants.
+      const contactDetails = document.querySelector('#group-contact-review')
+        || [...document.querySelectorAll('section.chunk')].find((item) =>
+          item.querySelector(':scope > h3')?.textContent.trim() === 'Contact information'
+        );
+      renderAdditionalApplicantReviews();
       const contactName = [
         getStoredValue(groupContact, 'field-70'),
         getStoredValue(groupContact, 'field-71')
@@ -1560,6 +1563,42 @@
       updateReviewDetail(contactDetails, 'CONTACT MOBILE NUMBER', getStoredValue(groupContact, 'field-72'));
       updateReviewDetail(contactDetails, 'CONTACT EMAIL ADDRESS', getStoredValue(groupContact, 'field-73'));
     }
+  }
+
+  // Group review: one card per additional applicant (2, 3, ...) built from the Step 2 and Step 3 drafts,
+  // reusing the View Appointment layout so every answer appears under its applicant.
+  function renderAdditionalApplicantReviews() {
+    const list = document.querySelector('#additional-applicant-reviews');
+    if (!list) return;
+    const count = Math.max(2, Number(getStoredValue('group-booking', 'applicant-count')) || 2);
+    const draft = { code: 'review', mode: 'group', applicants: count, submission: collectSubmissionSnapshot('group') };
+    const cards = buildAppointmentSections(draft).sections
+      .filter((section) => section.classList.contains('applicant-record') && !section.classList.contains('lead-applicant'));
+    list.replaceChildren(...cards);
+    cards.forEach((card, offset) => {
+      const index = offset + 2;
+      card.classList.add('applicant-group');
+      const heading = card.querySelector(':scope > h3');
+      if (heading) {
+        // Match the "Applicant N" label used on the form pages.
+        const label = document.createElement('h2');
+        label.className = 'applicant-label';
+        label.id = `applicant-${index}-review-label`;
+        const role = document.createElement('span');
+        role.textContent = 'Group member';
+        label.append(`Applicant ${index} `, role);
+        heading.replaceWith(label);
+        card.setAttribute('aria-labelledby', label.id);
+      }
+      [['group-personal.html', 'personal and family information'], ['group-step-3.html', 'application and contact information']]
+        .forEach(([page, text]) => {
+          const link = document.createElement('a');
+          link.className = 'edit';
+          link.href = `${page}#applicant-${index}-label`;
+          link.textContent = `✎ Edit Applicant ${index} ${text} →`;
+          card.append(link);
+        });
+    });
   }
 
   // Return all radios with the same name for group validation, or the single control for other inputs.
@@ -1921,8 +1960,11 @@
     });
     section.dataset.applicantIndex = String(index);
     section.dataset.generatedApplicant = 'true';
-    const heading = section.querySelector('h3');
-    if (heading) heading.textContent = heading.textContent.replace(/Applicant 2/g, `Applicant ${index}`);
+    // Renumber visible text (card label, headings, legends) without replacing nested elements such as the label's <span>.
+    const walker = document.createTreeWalker(section, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      if (node.nodeValue.includes('Applicant 2')) node.nodeValue = node.nodeValue.replace(/Applicant 2/g, `Applicant ${index}`);
+    }
     // Strip transient validation and selection state carried over from the source template.
     section.querySelectorAll('.dob-confirm, .field-error, .required-marker').forEach((item) => item.remove());
     section.querySelectorAll('[aria-invalid]').forEach((item) => item.removeAttribute('aria-invalid'));
@@ -1941,9 +1983,10 @@
     section.querySelectorAll('input, select, textarea').forEach((control) => {
       configureInput(control);
       control.required = true;
+      // The clone is not in the document yet, so control.labels is empty; find the label inside the clone.
       const label = control.type === 'radio'
         ? control.closest('fieldset')?.querySelector('legend')
-        : control.labels?.[0];
+        : control.labels?.[0] || (control.id ? section.querySelector(`label[for="${CSS.escape(control.id)}"]`) : null);
       if (control.required && label && !label.querySelector('.required-marker') && !label.textContent.trim().endsWith('*')) {
         const marker = document.createElement('span');
         marker.className = 'required-marker';
@@ -1966,7 +2009,8 @@
     let count = Number.parseInt(getStoredValue('group-booking', 'applicant-count'), 10);
     if (!Number.isFinite(count)) count = 2;
     count = Math.max(2, Math.min(groupApplicantLimit, count));
-    const namesTemplate = document.querySelector('#other-applicants > section.chunk');
+    // Older layout kept Step 3 member names in their own list; the applicant-centric layout clones them with each card.
+    const namesTemplate = document.querySelector('#other-applicants:not(.additional) > section.chunk');
     const managers = document.querySelectorAll('.manager');
 
     // Keep existing sections mounted so adding an applicant preserves entries and control state.
