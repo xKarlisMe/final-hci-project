@@ -28,7 +28,7 @@
       'BACOLOD (AYALA MALLS CAPITOL CENTRAL)', 'SAN FERNANDO (ROBINSONS STARMILLS)',
       'ANGELES (ROBINSONS PLACE ANGELES)', 'PUERTO PRINCESA (SM CITY PUERTO PRINCESA)'
     ],
-    province: ['Metro Manila', 'Abra', 'Agusan del Norte', 'Aklan', 'Albay', 'Batangas', 'Benguet', 'Bulacan', 'Cavite', 'Cebu', 'Davao del Sur', 'Iloilo', 'Laguna', 'Pampanga', 'Rizal', 'Zambales'],
+    province: ['Metro Manila', 'Abra', 'Agusan del Norte', 'Aklan', 'Albay', 'Batangas', 'Benguet', 'Bulacan', 'Cavite', 'Cebu', 'Davao del Sur', 'Iloilo', 'Laguna', 'Pampanga', 'Rizal', 'Zambales', 'Other'],
     city: ['Paranaque City', 'Manila City', 'Quezon City', 'Makati City', 'Pasay City', 'Taguig City', 'Mandaluyong City', 'Pasig City', 'Muntinlupa City', 'Caloocan City', 'Cebu City', 'Davao City', 'Baguio City', 'Iloilo City', 'Cagayan de Oro City']
   };
   // Office profiles keyed by the exact option value. Contact details and hours are optional.
@@ -75,7 +75,10 @@
   // Extend matching location selects with sample choices while keeping existing options unique.
   function addChoices() {
     Object.entries(choices).forEach(([id, options]) => {
-      const selector = id === 'city' ? 'select#city, select[id$="-contact-1"]' : `select#${id}`;
+      // City and Province lists are shared by Applicant 1 and every additional applicant.
+      const selector = id === 'city' ? 'select#city, select[id$="-contact-1"]'
+        : id === 'province' ? 'select#province, select[id$="-province"]'
+          : `select#${id}`;
       document.querySelectorAll(selector).forEach((select) => {
         [...select.options].forEach((option) => {
           // Use the same stored value for the existing Parañaque option and the added city choice.
@@ -153,6 +156,197 @@
     }
   }
 
+  // ---- Terms & Privacy consent ----
+  // Given only on the full Terms page and kept for this browser-tab session (outside the booking-draft
+  // prefix, so starting a new booking does not ask again). Every booking-flow page requires it.
+  const termsConsentKey = 'dfa-terms-consent:v1';
+  const termsVersion = '2026-11';
+  const termsNoticeKey = 'dfa-terms-notice:v1';
+  const consentRequiredPages = new Set([
+    'appointment-schedule.html', 'applicant-family.html', 'application-contact.html', 'review-payment.html',
+    'payment-wallet.html', 'payment-bank.html', 'payment-qr.html',
+    'group-site.html', 'group-personal.html', 'group-step-3.html', 'group-application.html', 'group-family.html',
+    'group-contact.html', 'group-contact-person.html', 'group-consent.html', 'group-review.html',
+    'group-payment-wallet.html', 'group-payment-bank.html', 'group-payment-qr.html',
+    'payment-merchant.html'
+  ]);
+
+  // Return the recorded consent ({ agreedAt, version }) for the current terms, or null.
+  function getTermsConsent() {
+    try {
+      const consent = JSON.parse(sessionStorage.getItem(termsConsentKey) || 'null');
+      return consent?.agreedAt && consent.version === termsVersion ? consent : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function formatConsentTime(iso) {
+    const date = new Date(iso);
+    return Number.isNaN(date.getTime()) ? '' : new Intl.DateTimeFormat('en-PH', {
+      dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Manila'
+    }).format(date);
+  }
+
+  // Booking-flow pages: without consent, go back to the booking page (no way around it by URL or refresh).
+  // Returns true when the page is being redirected.
+  function enforceTermsConsent() {
+    const page = location.pathname.split('/').pop();
+    if (!consentRequiredPages.has(page) || getTermsConsent()) return false;
+    try {
+      sessionStorage.setItem(termsNoticeKey, 'Please read the full Terms & Conditions and Privacy Policy and agree at the bottom of that page before booking an appointment.');
+    } catch {
+      // The redirect still happens without the note.
+    }
+    location.replace('../homepage/book-appointment.html#consent-status');
+    return true;
+  }
+
+  // Terms page: the agreement checkbox (never pre-ticked) enables "Agree and continue", which records consent.
+  // Booking page: show the consent status and lock or unlock the Start buttons.
+  function initializeTermsConsent() {
+    const consent = getTermsConsent();
+    const checkbox = document.querySelector('#terms-consent');
+    if (checkbox) {
+      const box = checkbox.closest('.consent-box');
+      const button = document.querySelector('#consent-continue');
+      const confirmation = document.querySelector('#consent-confirmation');
+      checkbox.checked = false;
+      if (consent && confirmation) {
+        confirmation.hidden = false;
+        confirmation.textContent = `You already agreed on ${formatConsentTime(consent.agreedAt)}. You can go back and start booking.`;
+      }
+      const sync = () => {
+        button.disabled = !checkbox.checked;
+        box?.classList.toggle('agreed', checkbox.checked);
+      };
+      checkbox.addEventListener('change', sync);
+      sync();
+      button.addEventListener('click', () => {
+        if (!checkbox.checked) return;
+        const record = { agreedAt: new Date().toISOString(), version: termsVersion };
+        try {
+          sessionStorage.setItem(termsConsentKey, JSON.stringify(record));
+        } catch {
+          confirmation.hidden = false;
+          confirmation.textContent = 'Your agreement could not be saved in this browser. Please allow site storage and try again.';
+          return;
+        }
+        confirmation.hidden = false;
+        confirmation.textContent = '✓ Agreement recorded. Returning to booking…';
+        button.disabled = true;
+        location.href = '../homepage/book-appointment.html#consent-status';
+      });
+    }
+
+    const status = document.querySelector('#consent-status');
+    if (!status) return;
+    const starts = document.querySelectorAll('.gateway .type-buttons a');
+    starts.forEach((link) => {
+      if (consent) link.removeAttribute('aria-disabled');
+      else link.setAttribute('aria-disabled', 'true');
+    });
+    status.classList.toggle('agreed', Boolean(consent));
+    const state = status.querySelector('.consent-state');
+    if (consent) {
+      state.replaceChildren();
+      const strong = document.createElement('strong');
+      strong.textContent = '✓ Terms and Privacy Policy accepted';
+      state.append(strong, ` on ${formatConsentTime(consent.agreedAt)}. You can now start an Individual or Group appointment.`);
+    }
+    let notice = null;
+    try {
+      notice = sessionStorage.getItem(termsNoticeKey);
+      sessionStorage.removeItem(termsNoticeKey);
+    } catch {
+      notice = null;
+    }
+    if (notice && !consent) showConsentReminder(notice);
+  }
+
+  // Explain on the booking page why booking is locked.
+  function showConsentReminder(text) {
+    const status = document.querySelector('#consent-status');
+    if (!status) return;
+    let reminder = status.querySelector('.consent-reminder');
+    if (!reminder) {
+      reminder = document.createElement('p');
+      reminder.className = 'consent-reminder field-error';
+      reminder.setAttribute('role', 'alert');
+      status.append(reminder);
+    }
+    reminder.textContent = text;
+    status.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  // ---- Step 1 "Back": confirm before leaving the booking ----
+  // Set when the user confirms leaving, so the page does not save its fields again on the way out.
+  let discardingBooking = false;
+
+  // Remove every temporary booking value for this tab: drafts, group size, payment, lookup and handoff notes.
+  // Terms consent is kept, so the user is not asked to agree again in the same session.
+  function discardBookingSession() {
+    discardingBooking = true;
+    clearAppointmentSession();
+    try {
+      [lookupHandoffKey, groupStepNoticeKey].forEach((key) => sessionStorage.removeItem(key));
+    } catch {
+      // Nothing else to clear if storage is unavailable.
+    }
+  }
+
+  // Step 1 (individual schedule and group schedule): the Back button asks before leaving and clearing the booking.
+  function initializeStepOneBackConfirm() {
+    const page = location.pathname.split('/').pop();
+    if (page !== 'appointment-schedule.html' && page !== 'group-site.html') return;
+    const back = document.querySelector('main .actions a.btn.secondary[href$="book-appointment.html"]');
+    if (!back) return;
+
+    const dialog = document.createElement('dialog');
+    dialog.className = 'payment-reminder-dialog leave-booking-dialog';
+    dialog.setAttribute('aria-labelledby', 'leave-booking-title');
+    dialog.setAttribute('aria-describedby', 'leave-booking-copy');
+    const title = document.createElement('h2');
+    title.id = 'leave-booking-title';
+    title.textContent = 'Leave Appointment Booking?';
+    const warning = document.createElement('p');
+    warning.id = 'leave-booking-copy';
+    warning.className = 'leave-booking-warning';
+    warning.textContent = 'Are you sure you want to go back to the appointment booking start page? All information you have entered and completed throughout the booking process will be permanently lost.';
+    const actions = document.createElement('div');
+    actions.className = 'actions';
+    const cancel = document.createElement('button');
+    cancel.type = 'button';
+    cancel.className = 'btn secondary';
+    cancel.textContent = 'Cancel';
+    const confirm = document.createElement('button');
+    confirm.type = 'button';
+    confirm.className = 'btn leave-booking-confirm';
+    confirm.textContent = 'Yes, Go Back';
+    actions.append(cancel, confirm);
+    dialog.append(title, warning, actions);
+    document.body.append(dialog);
+
+    back.addEventListener('click', (event) => {
+      event.preventDefault();
+      dialog.showModal();
+      cancel.focus();
+    });
+    cancel.addEventListener('click', () => dialog.close());
+    // Clicking the dimmed backdrop (outside the box) also cancels.
+    dialog.addEventListener('click', (event) => {
+      if (event.target !== dialog) return;
+      const box = dialog.getBoundingClientRect();
+      const outside = event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom;
+      if (outside) dialog.close();
+    });
+    dialog.addEventListener('close', () => back.focus());
+    confirm.addEventListener('click', () => {
+      discardBookingSession();
+      location.href = back.href;
+    });
+  }
+
   // Return the page's draft-storage name. The current group Step 3 page shares the legacy application key.
   function getPageName() {
     const page = location.pathname.split('/').pop();
@@ -211,7 +405,7 @@
     const progressHeading = document.querySelector('.sidebar[aria-label="Booking progress"] h2')?.textContent.trim();
     const progressStatus = progressHeading ? ` Progress tracker preview is active (${progressHeading}).` : '';
     const combinedGroupStage = location.pathname.endsWith('/group-step-3.html') || location.pathname.endsWith('/group-application.html')
-      ? ' Group Step 3 includes application, contact, and group contact person sections on this page.'
+      ? ' Group Step 3 includes application and contact sections for every applicant on this page.'
       : '';
     const merchantPreviewStatus = document.body.classList.contains('merchant-preview')
       ? ' Testing includes GCash, Maya, BPI, BDO, UnionBank, and QR Ph previews with a simulated receipt; no funds are transferred.'
@@ -291,10 +485,10 @@
   // Remove draft and checkout values in the appointment session namespace when starting a new booking.
   function clearAppointmentSession() {
     try {
-      for (let index = sessionStorage.length - 1; index >= 0; index--) {
-        const key = sessionStorage.key(index);
-        if (key?.startsWith(storagePrefix)) sessionStorage.removeItem(key);
-      }
+      // Collect the keys first: removing while indexing can skip keys because storage order may change.
+      Object.keys(sessionStorage)
+        .filter((key) => key.startsWith(storagePrefix))
+        .forEach((key) => sessionStorage.removeItem(key));
     } catch {
       return;
     }
@@ -319,6 +513,8 @@
     const page = getPageName();
     document.querySelectorAll(controls).forEach((control) => {
       if (page === 'book-appointment.html' && control.id === 'terms') return;
+      // The Terms agreement box is never pre-ticked from a saved draft; consent is recorded separately.
+      if (control.id === 'terms-consent') return;
       if (!control.id && !control.name) return;
       const field = control.type === 'radio' ? control.name : control.id || control.name;
       const value = getStoredValue(page, field);
@@ -525,20 +721,21 @@
     window.location.href = '../other/payment-merchant.html';
   }
 
-  // Check saved required fields for every group applicant and show a link back to the form if any values are missing.
-  function validateStoredGroupApplicants() {
-    if (isDeveloperTestingMode()) return true;
+  // Return the first required Step 2/3 value missing for any group applicant as { page, field, applicant },
+  // or null when every applicant is complete. Lead fields belong to applicant 1.
+  function findMissingGroupField(pages = ['group-personal.html', 'group-application.html']) {
     const count = Number(getStoredValue('group-booking', 'applicant-count')) || 2;
     const requiredValues = [];
     // Build the lead applicant's required field list, including occupation-dependent fields.
     const leadFields = {
       'group-personal.html': ['given-name', 'last-name', 'middle-name', 'mobile', 'email', 'dob-month', 'dob-day', 'dob-year', 'sex', 'civil-status', 'field-42', 'field-43', 'field-44', 'field-45', 'field-46', 'field-47'],
-      'group-application.html': ['application-type', 'citizenship', 'foreign-passport', 'emergency-name', 'emergency-mobile', 'street', 'city', 'province', 'occupation', 'field-70', 'field-71', 'field-72', 'field-73']
+      'group-application.html': ['application-type', 'citizenship', 'foreign-passport', 'emergency-name', 'emergency-mobile', 'street', 'city', 'province', 'occupation']
     };
     Object.entries(leadFields).forEach(([page, fields]) => fields.forEach((field) => requiredValues.push([page, field])));
     const leadOccupation = String(getStoredValue('group-application.html', 'occupation') || '').toUpperCase();
     if (leadOccupation !== 'STUDENT') requiredValues.push(['group-application.html', 'office-phone']);
     if (leadOccupation === 'OTHERS') requiredValues.push(['group-application.html', 'occupation-other']);
+    if (getStoredValue('group-application.html', 'province') === 'Other') requiredValues.push(['group-application.html', 'province-other']);
     requiredValues.push(['group-application.html', 'postal-code']);
     // Use numbered field IDs for additional applicants and apply their occupation rules independently.
     for (let index = 2; index <= count; index++) {
@@ -550,15 +747,81 @@
         .forEach((suffix) => requiredValues.push(['group-application.html', `applicant-${index}-${suffix}`]));
       ['contact-0', 'contact-1', 'contact-2', 'contact-3', 'province', 'postal-code', 'occupation']
         .forEach((suffix) => requiredValues.push(['group-application.html', `applicant-${index}-${suffix}`]));
-      ['given', 'last'].forEach((suffix) => requiredValues.push(['group-application.html', `group-member-${index}-${suffix}`]));
       const occupation = String(getStoredValue('group-application.html', `applicant-${index}-occupation`) || '').toUpperCase();
       if (occupation !== 'STUDENT') requiredValues.push(['group-application.html', `applicant-${index}-office-phone`]);
       if (occupation === 'OTHERS') requiredValues.push(['group-application.html', `applicant-${index}-occupation-other`]);
+      if (getStoredValue('group-application.html', `applicant-${index}-province`) === 'Other') {
+        requiredValues.push(['group-application.html', `applicant-${index}-province-other`]);
+      }
     }
     const missing = requiredValues.find(([page, field]) => {
+      if (!pages.includes(page)) return false;
       const value = getStoredValue(page, field);
       return value === null || value === undefined || value === '' || value === false;
     });
+    if (!missing) return null;
+    const applicant = Number(missing[1].match(/^(?:applicant|group-member)-(\d+)-/)?.[1]) || 1;
+    return { page: missing[0], field: missing[1], applicant };
+  }
+
+  // Map a draft-storage page to the group step that collects it.
+  function groupStepForPage(page) {
+    return page === 'group-personal.html'
+      ? { url: 'group-personal.html', name: 'Step 2 · Applicant & Family Information' }
+      : { url: 'group-step-3.html', name: 'Step 3 · Application & Contact Information' };
+  }
+
+  // Applicants can only be added on Step 1. If an applicant was added (or details are otherwise missing),
+  // later group steps send the user back to the first step with missing details instead of skipping ahead.
+  const groupStepNoticeKey = 'dfa-group-step-notice:v1';
+  function enforceGroupStepOrder() {
+    if (!location.pathname.includes('/group/') || isDeveloperTestingMode()) return;
+    const page = location.pathname.split('/').pop();
+    const earlierPages = page === 'group-step-3.html'
+      ? ['group-personal.html']
+      : page === 'group-review.html' || page.startsWith('group-payment-')
+        ? ['group-personal.html', 'group-application.html']
+        : [];
+    if (earlierPages.length) {
+      const missing = findMissingGroupField(earlierPages);
+      if (missing) {
+        const step = groupStepForPage(missing.page);
+        try {
+          sessionStorage.setItem(groupStepNoticeKey, `Complete Applicant ${missing.applicant}’s details on this step before continuing. Every applicant added on Step 1 needs their information in Steps 2 and 3.`);
+        } catch {
+          // The redirect still happens without the explanatory note.
+        }
+        location.replace(`${step.url}#applicant-${missing.applicant}-label`);
+        return;
+      }
+    }
+    // Show (once) why the user was sent back to this step.
+    let notice = null;
+    try {
+      notice = sessionStorage.getItem(groupStepNoticeKey);
+      sessionStorage.removeItem(groupStepNoticeKey);
+    } catch {
+      notice = null;
+    }
+    if (!notice) return;
+    const panel = document.querySelector('main .panel');
+    const message = document.createElement('p');
+    message.className = 'note field-error group-step-notice';
+    message.setAttribute('role', 'alert');
+    message.textContent = notice;
+    // Put the note inside the applicant card the redirect scrolled to, so it is in view.
+    const target = location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+    const label = target?.closest('.applicant-group')?.querySelector(':scope > .applicant-label');
+    const manager = panel?.querySelector(':scope > .manager');
+    if (label) label.after(message);
+    else if (manager) manager.after(message);
+    else panel?.prepend(message);
+  }
+
+  // Check saved required fields for every group applicant and show a link back to the form if any values are missing.
+  function validateStoredGroupApplicants() {
+    if (isDeveloperTestingMode()) return true;
+    const missing = findMissingGroupField();
     if (!missing) return true;
     let message = document.querySelector('#group-applicant-error');
     if (!message) {
@@ -570,8 +833,9 @@
     }
       message.replaceChildren(document.createTextNode('Some applicant information is incomplete. Complete the required fields for every applicant before payment. '));
       const link = document.createElement('a');
-      link.href = 'group-personal.html#personal';
-      link.textContent = 'Return to Group Personal Information';
+      const step = groupStepForPage(missing.page);
+      link.href = `${step.url}#applicant-${missing.applicant}-label`;
+      link.textContent = `Complete Applicant ${missing.applicant} in ${step.name}`;
       message.append(link);
     message.scrollIntoView({ behavior: 'smooth', block: 'center' });
     return false;
@@ -876,7 +1140,9 @@
       total: getStoredValue('payment', 'total'),
       // Full copy of every booking-form answer, so View Appointment can show everything submitted.
       submission: collectSubmissionSnapshot(mode),
-      submittedAt: new Date().toISOString()
+      submittedAt: new Date().toISOString(),
+      // When (and to which terms version) the applicant agreed before booking.
+      termsConsent: getTermsConsent()
     };
 
     records.push(record);
@@ -952,6 +1218,12 @@
       const year = get(page, `${prefix}dob-year`);
       return month && day && year ? `${month} ${day}, ${year}` : null;
     };
+    // "Other" province shows the province the applicant typed in.
+    const province = (page, prefix) => {
+      const value = get(page, `${prefix}province`);
+      const other = get(page, `${prefix}province-other`);
+      return value === 'Other' && other ? other : value;
+    };
     const occupation = (page, prefix) => {
       const value = get(page, `${prefix}occupation`);
       const other = get(page, `${prefix}occupation-other`);
@@ -1022,7 +1294,9 @@
     addSection(isGroup ? 'Group booking reference' : 'Lookup details', [
       [isGroup ? 'Group appointment code' : 'Appointment code', record.code],
       ['Registered email', record.email],
-      ...(isGroup ? [['Number of applicants', record.applicants || get('payment', 'applicants')]] : [])
+      ...(isGroup ? [['Number of applicants', record.applicants || get('payment', 'applicants')]] : []),
+      // Shown only for bookings made after consent recording was added.
+      ...(record.termsConsent?.agreedAt ? [['Terms & Privacy consent', `Agreed ${formatConsentTime(record.termsConsent.agreedAt)}`]] : [])
     ]);
 
     addSection(isGroup ? 'Shared appointment schedule' : 'Appointment schedule', [
@@ -1065,7 +1339,7 @@
       ['Residential address', [
         ['House and street', get(A, 'street')],
         ['City / Municipality', get(A, 'city')],
-        ['Province', get(A, 'province')],
+        ['Province', province(A, '')],
         ['Postal code', get(A, 'postal-code')]
       ]],
       ['Work details', [
@@ -1084,11 +1358,14 @@
       if (complete) leadGroups.forEach(([title, rows]) => addSection(title, rows));
       else addSection('Applicant information', [['Applicant', record.applicant], ['Contact number', record.mobile]]);
     } else {
-      addSection('Group contact person', [
-        ['Given name', get(A, 'field-70')],
-        ['Last name', get(A, 'field-71')],
-        ['Mobile number', get(A, 'field-72')],
-        ['Email address', get(A, 'field-73')]
+      // Applicant 1 (booking representative) is the primary contact. Older records also stored a separate
+      // contact person (field-70 to field-73); those keys are read here only so they are not listed again.
+      ['field-70', 'field-71', 'field-72', 'field-73'].forEach((key) => get(A, key));
+      const primaryName = join(get(P, 'given-name'), get(P, 'last-name')) || record.applicant;
+      addSection('Primary contact person', [
+        ['Primary contact', primaryName ? `${primaryName} (Applicant 1)` : null],
+        ['Mobile number', get(P, 'mobile') || record.mobile],
+        ['Email address', record.email]
       ]);
 
       const leadName = join(get(P, 'given-name'), get(P, 'middle-name'), get(P, 'last-name')) || record.applicant;
@@ -1132,7 +1409,7 @@
           ['Residential address', [
             ['House and street', get(A, `${prefix}contact-0`)],
             ['City / Municipality', get(A, `${prefix}contact-1`)],
-            ['Province', get(A, `${prefix}province`)],
+            ['Province', province(A, prefix)],
             ['Postal code', get(A, `${prefix}postal-code`)]
           ]],
           ['Work details', [
@@ -1519,7 +1796,12 @@
     updateReviewSection('Contact information', {
       'STREET AND BARANGAY': field(contactPage, 'street'),
       'CITY / MUNICIPALITY': field(contactPage, 'city'),
-      PROVINCE: field(contactPage, 'province'),
+      // Show the typed province when "Other" was chosen.
+      PROVINCE: () => {
+        const value = getStoredValue(contactPage, 'province');
+        const other = getStoredValue(contactPage, 'province-other');
+        return value === 'Other' && other ? other : value;
+      },
       'POSTAL CODE': field(contactPage, 'postal-code'),
       // Include the custom occupation when the applicant chose Others.
       OCCUPATION: () => {
@@ -1538,30 +1820,25 @@
       if (applicants) {
         const leadGiven = getStoredValue(personalPage, 'given-name');
         const leadLast = getStoredValue(personalPage, 'last-name');
-        const memberGiven = getStoredValue('group-application.html', 'group-member-2-given')
-          || getStoredValue(personalPage, 'applicant-2-given');
-        const memberLast = getStoredValue('group-application.html', 'group-member-2-last')
-          || getStoredValue(personalPage, 'applicant-2-last');
+        // Names are entered once, on Step 2.
+        const memberGiven = getStoredValue(personalPage, 'applicant-2-given');
+        const memberLast = getStoredValue(personalPage, 'applicant-2-last');
         const lead = [leadGiven, leadLast].filter(Boolean).join(' ');
         const member = [memberGiven, memberLast].filter(Boolean).join(' ');
         if (lead) applicants.querySelector('h4')?.replaceChildren(`Applicant 1 — ${lead}`);
         if (member) applicants.querySelector('.applicant-review-row p')?.replaceChildren(member);
       }
 
-      const groupContact = 'group-application.html';
-      // The group contact person is shared, so it has its own card after the applicants.
-      const contactDetails = document.querySelector('#group-contact-review')
-        || [...document.querySelectorAll('section.chunk')].find((item) =>
-          item.querySelector(':scope > h3')?.textContent.trim() === 'Contact information'
-        );
       renderAdditionalApplicantReviews();
+      // Applicant 1 (the booking representative) is the group's primary contact; show their Step 2 details.
+      const contactDetails = document.querySelector('#group-contact-review');
       const contactName = [
-        getStoredValue(groupContact, 'field-70'),
-        getStoredValue(groupContact, 'field-71')
+        getStoredValue(personalPage, 'given-name'),
+        getStoredValue(personalPage, 'last-name')
       ].filter(Boolean).join(' ');
-      updateReviewDetail(contactDetails, 'GROUP CONTACT PERSON', contactName);
-      updateReviewDetail(contactDetails, 'CONTACT MOBILE NUMBER', getStoredValue(groupContact, 'field-72'));
-      updateReviewDetail(contactDetails, 'CONTACT EMAIL ADDRESS', getStoredValue(groupContact, 'field-73'));
+      updateReviewDetail(contactDetails, 'PRIMARY CONTACT', contactName ? `${contactName} (Applicant 1)` : '');
+      updateReviewDetail(contactDetails, 'MOBILE NUMBER', getStoredValue(personalPage, 'mobile'));
+      updateReviewDetail(contactDetails, 'EMAIL ADDRESS', getStoredValue(personalPage, 'email'));
     }
   }
 
@@ -1889,6 +2166,39 @@
   }
 
   // Update work fields for the lead and numbered applicants. Students skip office phone, and Others enables a custom occupation.
+  // Province dropdowns (Applicant 1 and every additional applicant): "Other" reveals a required
+  // "Please specify your province" field; any other choice hides, disables and clears its reminder.
+  function updateProvinceFields() {
+    document.querySelectorAll('select#province, select[id$="-province"]').forEach((province) => {
+      const prefix = province.id.replace(/province$/, '');
+      const other = document.getElementById(`${prefix}province-other`);
+      const otherField = document.getElementById(`${prefix}province-other-field`);
+      const isOther = province.value === 'Other';
+      if (other) {
+        other.required = isOther;
+        other.disabled = !isOther;
+        if (!isOther) clearMessage(other);
+      }
+      if (otherField) otherField.hidden = !isOther;
+    });
+  }
+
+  // Earlier drafts stored a typed province for additional applicants. If that text is not in the list,
+  // select "Other" and move the text into the specify field so nothing entered is lost.
+  function migrateTypedProvinces() {
+    const page = getPageName();
+    document.querySelectorAll('select[id$="-province"]').forEach((province) => {
+      const stored = getStoredValue(page, province.id);
+      if (!stored || province.value) return;
+      const other = document.getElementById(`${province.id}-other`);
+      if (!other || ![...province.options].some((option) => option.value === 'Other')) return;
+      province.value = 'Other';
+      if (!other.value) other.value = String(stored);
+      saveControl(province);
+      saveControl(other);
+    });
+  }
+
   function updateOccupationFields() {
     document.querySelectorAll('#occupation, select[id$="-occupation"]').forEach((occupation) => {
       const prefix = occupation.id === 'occupation' ? '' : occupation.id.replace(/occupation$/, '');
@@ -1933,15 +2243,39 @@
   function clearApplicantValues(index) {
     try {
       const match = new RegExp(`(?:^|-)applicant-${index}(?:-|$)|(?:^|-)group-member-${index}(?:-|$)`);
-      for (let position = sessionStorage.length - 1; position >= 0; position--) {
-        const key = sessionStorage.key(position);
-        if (key?.startsWith(storagePrefix) && match.test(key.slice(key.lastIndexOf(':') + 1))) {
-          sessionStorage.removeItem(key);
-        }
-      }
+      Object.keys(sessionStorage)
+        .filter((key) => key.startsWith(storagePrefix) && match.test(key.slice(key.lastIndexOf(':') + 1)))
+        .forEach((key) => sessionStorage.removeItem(key));
     } catch {
       return;
     }
+  }
+
+  // Step 3 no longer asks for names: show each applicant's Step 2 name under their "Applicant N" heading.
+  function showStepThreeApplicantNames() {
+    if (getPageName() !== 'group-application.html') return;
+    document.querySelectorAll('.applicant-group > .applicant-label[id$="-label"]').forEach((label) => {
+      const index = Number(label.id.match(/^applicant-(\d+)-label$/)?.[1]);
+      if (!index) return;
+      const given = getStoredValue('group-personal.html', index === 1 ? 'given-name' : `applicant-${index}-given`);
+      const last = getStoredValue('group-personal.html', index === 1 ? 'last-name' : `applicant-${index}-last`);
+      const name = [given, last].filter((part) => part && String(part).trim()).join(' ');
+      let line = label.parentElement.querySelector(':scope > .applicant-name');
+      if (!line) {
+        line = document.createElement('p');
+        line.className = 'applicant-name';
+        label.after(line);
+      }
+      line.classList.toggle('missing', !name);
+      line.textContent = name || 'Name not entered yet. Add it in Step 2 · Applicant & Family Information.';
+    });
+  }
+
+  // True when any Step 2 or Step 3 value has been saved for the given applicant number.
+  function hasStoredApplicantValues(index) {
+    const match = new RegExp(`^(?:applicant|group-member)-${index}-`);
+    return ['group-personal.html', 'group-application.html'].some((page) =>
+      Object.entries(getStoredPageValues(page)).some(([key, value]) => match.test(key) && value !== null && value !== ''));
   }
 
   // Clone the Applicant 2 template for another applicant, rekey its controls and labels, and return the ready-to-insert section.
@@ -1994,12 +2328,7 @@
         label.append(marker);
       }
     });
-    const remove = document.createElement('button');
-    remove.type = 'button';
-    remove.className = 'btn secondary remove-applicant';
-    remove.textContent = `Remove Applicant ${index}`;
-    remove.setAttribute('aria-label', `Remove Applicant ${index}`);
-    section.append(remove);
+    // No per-card remove button: the group size is managed only on Step 1.
     return section;
   }
 
@@ -2072,12 +2401,15 @@
         const [add, remove] = manager.querySelectorAll('.manager-actions button');
         if (action === add && count < groupApplicantLimit) count++;
         else if (action === remove && count > 2) {
+          // Removing the last applicant deletes the details already entered for them, so confirm first.
+          if (hasStoredApplicantValues(count) && !window.confirm(`Remove Applicant ${count}? The details already entered for Applicant ${count} in Steps 2 and 3 will be deleted.`)) return;
           clearApplicantValues(count);
           count--;
         } else return;
         renderApplicants();
         initializeBirthdates();
         updateOccupationFields();
+        updateProvinceFields();
       });
     });
 
@@ -2090,6 +2422,7 @@
       renderApplicants();
       initializeBirthdates();
       updateOccupationFields();
+      updateProvinceFields();
     });
 
     // Use the second applicant's review row as the template for names of later applicants.
@@ -2100,16 +2433,16 @@
       const memberRow = applicantsSection?.querySelector('.applicant-review-row');
       if (applicantsSection && memberRow) {
         applicantsSection.querySelectorAll('[data-generated-applicant="true"]').forEach((item) => item.remove());
-        const secondGiven = getStoredValue('group-application.html', 'group-member-2-given');
-        const secondLast = getStoredValue('group-application.html', 'group-member-2-last');
-        memberRow.querySelector('p').textContent = [secondGiven, secondLast].filter(Boolean).join(' ') || 'Name entered in Group Contact Information';
+        const secondGiven = getStoredValue('group-personal.html', 'applicant-2-given');
+        const secondLast = getStoredValue('group-personal.html', 'applicant-2-last');
+        memberRow.querySelector('p').textContent = [secondGiven, secondLast].filter(Boolean).join(' ') || 'Name entered in Step 2 · Applicant & Family Information';
         for (let index = 3; index <= count; index++) {
           const row = memberRow.cloneNode(true);
           row.dataset.generatedApplicant = 'true';
           row.querySelector('strong').textContent = `Applicant ${index}`;
-          const given = getStoredValue('group-application.html', `group-member-${index}-given`);
-          const last = getStoredValue('group-application.html', `group-member-${index}-last`);
-          row.querySelector('p').textContent = [given, last].filter(Boolean).join(' ') || 'Name entered in Group Contact Information';
+          const given = getStoredValue('group-personal.html', `applicant-${index}-given`);
+          const last = getStoredValue('group-personal.html', `applicant-${index}-last`);
+          row.querySelector('p').textContent = [given, last].filter(Boolean).join(' ') || 'Name entered in Step 2 · Applicant & Family Information';
           applicantsSection.insertBefore(row, applicantsSection.querySelector('.edit'));
         }
       }
@@ -2118,6 +2451,8 @@
 
   // Initialize the current screen after its DOM is ready and register shared form and navigation handlers.
   function init() {
+    // Booking pages need recorded Terms consent; stop here if the page is redirecting to the booking page.
+    if (enforceTermsConsent()) return;
     // Install styles for dynamically added validation, normalization, and local testing indicators.
     const styles = document.createElement('style');
     styles.textContent = 'input[type="text"],input[type="email"],input[type="tel"],input[type="search"],textarea{text-transform:uppercase}[hidden]{display:none!important}.field-error{display:block;color:#9a3412;font-size:13px;line-height:20px;margin-top:4px}.required-marker{color:#9a3412}.field [aria-invalid="true"],.check [aria-invalid="true"]{outline:2px solid #be2338;outline-offset:2px;border:2px solid #be2338!important}.field [aria-invalid="true"]:focus-visible,.check [aria-invalid="true"]:focus-visible{outline:3px solid #266fab;outline-offset:3px;border:2px solid #be2338!important}.developer-testing-banner{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 20px;padding:14px 18px;border:2px solid #a15c00;border-radius:8px;background:#fff4d6;color:#633900;font-weight:700}.developer-testing-banner button{padding:8px 12px;border:1px solid #633900;border-radius:6px;background:white;color:#633900;font:inherit;cursor:pointer}';
@@ -2127,16 +2462,22 @@
     prepareControls();
     configureLookupCode();
     initializeGroupApplicants();
+    enforceGroupStepOrder();
+    showStepThreeApplicantNames();
     ensureBaselineAppointments();
     restoreControls();
     applyLookupHandoff();
     updateOccupationFields();
+    migrateTypedProvinces();
+    updateProvinceFields();
     initializeBirthdates();
     updateSiteDetails();
     restoreDatePicker();
     updateReview();
     updateAppointmentDetails();
     initializeConfirmation();
+    initializeTermsConsent();
+    initializeStepOneBackConfirm();
     initializePayment();
     initializeMerchantPreview();
     addDeveloperTestingBanner();
@@ -2181,12 +2522,16 @@
       saveControl(control);
       if (control.matches('#office')) updateSiteDetails();
       if (control.matches('#occupation, select[id$="-occupation"]')) updateOccupationFields();
+      if (control.matches('select#province, select[id$="-province"]')) updateProvinceFields();
       if (control.name === 'processing') updatePaymentSummary();
       if (control.name === 'provider') updatePaymentProvider();
       if (control.matches(`${controls}[required]`) && control.checkValidity()) clearMessage(control);
     });
 
-    window.addEventListener('pagehide', saveVisibleControls);
+    // Save the visible answers when leaving, unless the user just chose to discard the whole booking.
+    window.addEventListener('pagehide', () => {
+      if (!discardingBooking) saveVisibleControls();
+    });
 
     // Handle available date buttons, carrying the date into the draft and enabling time and continuation controls.
     document.addEventListener('click', (event) => {
@@ -2237,12 +2582,14 @@
       });
     });
 
-    // Require gateway consent before clearing the previous draft for a new booking.
+    // Start buttons stay locked until consent is recorded on the full Terms page; then a new draft starts.
     document.addEventListener('click', (event) => {
       const startBooking = event.target.closest('.gateway .type-buttons a');
       if (startBooking) {
-        if (!validatePage()) {
+        if (!getTermsConsent()) {
           event.preventDefault();
+          showConsentReminder('To start booking, open “View Full Terms & Conditions and Privacy Policy”, read them, and agree at the bottom of that page.');
+          document.querySelector('.gateway .terms-link')?.focus();
           return;
         }
         clearAppointmentSession();

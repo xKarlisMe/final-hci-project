@@ -778,3 +778,158 @@
     line-height: 24px;
   }
 }
+
+/* Step 3: applicant name carried over from Step 2, shown under the "Applicant N" heading. */
+.applicant-name {
+  margin: -4px 0 0;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 700;
+  color: var(--heading);
+}
+
+.applicant-name.missing {
+  font-weight: 500;
+  font-style: italic;
+  color: var(--muted);
+}
+
+/* Terms & Privacy consent: status on the booking page, agreement box on the full Terms page. */
+.consent-status {
+  border: 1px solid #c9dcf0;
+}
+
+.consent-status .consent-state {
+  font-size: 14px;
+  line-height: 21px;
+  color: var(--heading);
+}
+
+.consent-status.agreed {
+  background: #e5f7ed;
+  border-color: #8fcfaa;
+}
+
+.consent-status.agreed .consent-state,
+.consent-status.agreed strong {
+  color: #1d4635;
+}
+
+.consent-reminder {
+  margin: 4px 0 0;
+  font-weight: 600;
+}
+
+/* Start buttons stay visible but locked until consent is given. */
+.gateway .type-buttons .btn[aria-disabled="true"],
+.gateway .type-buttons .btn[aria-disabled="true"]:hover {
+  border-color: #b8c4d0;
+  background: #f1f4f7;
+  color: #5d6b7a;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
+
+.gateway .type-buttons .btn[aria-disabled="true"] .icon {
+  opacity: .45;
+}
+
+.consent-box {
+  gap: 12px;
+  border: 2px solid #b3d3f1;
+  background: #f4f8fd;
+}
+
+.consent-box.agreed {
+  border-color: #2e7d55;
+  background: #eef9f2;
+}
+
+.consent-box .check.strong {
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: white;
+}
+
+.consent-confirmation {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: #1d4635;
+}
+
+.consent-actions .btn {
+  min-width: 300px;
+}
+
+@media screen and (max-width: 599px) {
+  .consent-actions .btn {
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+/* Step 1 "Leave Appointment Booking?" confirmation. */
+.leave-booking-dialog {
+  border-radius: 14px;
+  padding: 28px;
+}
+
+.leave-booking-dialog h2 {
+  font-size: 22px;
+  line-height: 30px;
+  color: var(--navy);
+}
+
+.leave-booking-warning {
+  margin: 0;
+  padding: 14px 16px;
+  border-left: 4px solid #b54708;
+  border-radius: 8px;
+  background: #fff6e6;
+  color: var(--heading);
+  font-size: 15px;
+  line-height: 24px;
+}
+
+.leave-booking-dialog .actions {
+  display: flex;
+  flex-direction: row;
+  gap: 12px;
+  justify-content: flex-end;
+  margin-top: 20px;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.leave-booking-dialog .actions .btn {
+  width: auto;
+  min-width: 160px;
+  flex: 0 0 auto;
+}
+
+/* Confirm is the strong blue action; Cancel keeps the white secondary style. */
+.btn.leave-booking-confirm {
+  background: var(--navy);
+  color: white;
+}
+
+.btn.leave-booking-confirm:hover {
+  background: #0b2c50;
+}
+
+@media screen and (max-width: 599px) {
+  .leave-booking-dialog {
+    padding: 20px;
+  }
+
+  .leave-booking-dialog .actions {
+    flex-direction: column-reverse;
+  }
+
+  .leave-booking-dialog .actions .btn {
+    width: 100%;
+    min-width: 0;
+  }
+}
