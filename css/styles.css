@@ -933,3 +933,68 @@
     min-width: 0;
   }
 }
+
+/* Developer/testing mode: page index inside the amber banner, test-record and consent-bypass notes. */
+.developer-testing-banner {
+  flex-wrap: wrap;
+}
+
+.testing-page-index {
+  flex: 1 0 100%;
+  font-weight: 500;
+}
+
+.testing-page-index > summary {
+  cursor: pointer;
+  font-weight: 800;
+  text-decoration: underline;
+}
+
+.testing-page-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 12px 20px;
+  margin-top: 10px;
+}
+
+.testing-page-index strong {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 13px;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+.testing-page-index ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 2px;
+}
+
+.testing-page-index a {
+  color: #633900;
+  font-size: 14px;
+  line-height: 22px;
+}
+
+.testing-page-index a[aria-current="page"] {
+  font-weight: 800;
+}
+
+.test-record-note,
+.consent-testing-note {
+  border: 2px dashed #a15c00;
+  background: #fff4d6;
+  color: #633900;
+  font-weight: 700;
+}
+
+.consent-testing-note {
+  margin: 8px 0 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 20px;
+}

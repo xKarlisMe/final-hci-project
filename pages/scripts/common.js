@@ -192,7 +192,8 @@
   // Returns true when the page is being redirected.
   function enforceTermsConsent() {
     const page = location.pathname.split('/').pop();
-    if (!consentRequiredPages.has(page) || getTermsConsent()) return false;
+    // Developer/testing mode lets testers open any booking stage without agreeing first.
+    if (!consentRequiredPages.has(page) || getTermsConsent() || isDeveloperTestingMode()) return false;
     try {
       sessionStorage.setItem(termsNoticeKey, 'Please read the full Terms & Conditions and Privacy Policy and agree at the bottom of that page before booking an appointment.');
     } catch {
@@ -241,11 +242,19 @@
 
     const status = document.querySelector('#consent-status');
     if (!status) return;
+    const testing = isDeveloperTestingMode();
     const starts = document.querySelectorAll('.gateway .type-buttons a');
     starts.forEach((link) => {
-      if (consent) link.removeAttribute('aria-disabled');
+      if (consent || testing) link.removeAttribute('aria-disabled');
       else link.setAttribute('aria-disabled', 'true');
     });
+    if (testing && !consent) {
+      status.classList.add('testing-bypass');
+      const note = document.createElement('p');
+      note.className = 'consent-testing-note';
+      note.textContent = 'Developer/testing mode: the agreement requirement is bypassed so every booking stage can be inspected. No consent is recorded. Regular users must still agree.';
+      status.append(note);
+    }
     status.classList.toggle('agreed', Boolean(consent));
     const state = status.querySelector('.consent-state');
     if (consent) {
@@ -410,7 +419,7 @@
     const merchantPreviewStatus = document.body.classList.contains('merchant-preview')
       ? ' Testing includes GCash, Maya, BPI, BDO, UnionBank, and QR Ph previews with a simulated receipt; no funds are transferred.'
       : '';
-    message.textContent = `DEVELOPER / TESTING MODE - Required-field and dropdown validation are bypassed.${progressStatus}${combinedGroupStage}${merchantPreviewStatus}`;
+    message.textContent = `DEVELOPER / TESTING MODE - Required-field, dropdown, step-order and Terms consent checks are bypassed. Bookings made now are saved as TEST RECORDS; payments are simulated and nothing is sent.${progressStatus}${combinedGroupStage}${merchantPreviewStatus}`;
     const exit = document.createElement('button');
     exit.type = 'button';
     exit.textContent = 'Exit testing mode';
@@ -426,10 +435,59 @@
       history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
       location.reload();
     });
-    banner.append(message, exit);
+    banner.append(message, exit, buildTestingPageIndex());
     const intro = main.querySelector('.intro');
     if (intro) intro.after(banner);
     else main.prepend(banner);
+  }
+
+  // Testing mode: a collapsible list linking to every page, grouped by flow, so any stage can be opened directly.
+  function buildTestingPageIndex() {
+    const path = location.pathname;
+    const marker = path.lastIndexOf('/pages/');
+    const root = marker >= 0 ? path.slice(0, marker + 1) : path.slice(0, path.lastIndexOf('/') + 1);
+    const groups = [
+      ['Start', [['Homepage', 'pages/homepage/index.html'], ['Booking start (Terms)', 'pages/homepage/book-appointment.html'], ['Full Terms & Privacy', 'pages/other/terms-privacy.html']]],
+      ['Individual booking', [['Step 1 · Schedule', 'pages/individual/appointment-schedule.html'], ['Step 2 · Applicant & family', 'pages/individual/applicant-family.html'],
+        ['Step 3 · Application & contact', 'pages/individual/application-contact.html'], ['Step 4 · Review & payment', 'pages/individual/review-payment.html'],
+        ['Payment · E-wallet', 'pages/individual/payment-wallet.html'], ['Payment · Bank', 'pages/individual/payment-bank.html'], ['Payment · QR', 'pages/individual/payment-qr.html'],
+        ['Confirmation', 'pages/individual/confirmation.html']]],
+      ['Group booking', [['Step 1 · Schedule & applicants', 'pages/group/group-site.html'], ['Step 2 · Applicants & family', 'pages/group/group-personal.html'],
+        ['Step 3 · Application & contact', 'pages/group/group-step-3.html'], ['Step 4 · Review', 'pages/group/group-review.html'],
+        ['Payment · E-wallet', 'pages/group/group-payment-wallet.html'], ['Payment · Bank', 'pages/group/group-payment-bank.html'], ['Payment · QR', 'pages/group/group-payment-qr.html'],
+        ['Confirmation', 'pages/group/group-confirmation.html']]],
+      ['Payment merchant & records', [['Merchant checkout (simulated)', 'pages/other/payment-merchant.html'], ['View Appointment lookup', 'pages/other/view-appointment.html'],
+        ['Appointment details', 'pages/other/appointment-details.html'], ['Group appointment details', 'pages/group/group-appointment-details.html'],
+        ['Cancel appointment', 'pages/other/cancel-appointment.html'], ['Cancel group appointment', 'pages/group/cancel-group.html'], ['Cancellation result', 'pages/other/cancellation-result.html']]],
+      ['Information', [['Requirements', 'pages/other/requirements.html'], ['Advisories', 'pages/other/advisories.html']]]
+    ];
+    const details = document.createElement('details');
+    details.className = 'testing-page-index';
+    const summary = document.createElement('summary');
+    summary.textContent = 'Jump to any page';
+    // Browsers do not lay out <details> itself as a grid, so the groups get their own container.
+    const grid = document.createElement('div');
+    grid.className = 'testing-page-grid';
+    details.append(summary, grid);
+    const current = path.split('/').slice(-2).join('/');
+    groups.forEach(([title, links]) => {
+      const section = document.createElement('div');
+      const heading = document.createElement('strong');
+      heading.textContent = title;
+      const list = document.createElement('ul');
+      links.forEach(([label, href]) => {
+        const item = document.createElement('li');
+        const link = document.createElement('a');
+        link.href = root + href;
+        link.textContent = label;
+        if (href.endsWith(current)) link.setAttribute('aria-current', 'page');
+        item.append(link);
+        list.append(item);
+      });
+      section.append(heading, list);
+      grid.append(section);
+    });
+    return details;
   }
 
   // Convert the page's booking steps into horizontal progress using the marked current or completed step.
@@ -1109,7 +1167,10 @@
     const records = getAppointmentRecords();
 
     const page = mode === 'group' ? 'group-personal.html' : 'applicant-family.html';
-    const email = (getStoredValue(page, 'email') || '').trim().toLowerCase();
+    const testing = isDeveloperTestingMode();
+    // Testing mode may skip the email; use a reserved example.com address so the simulated
+    // confirmation and View Appointment can still be inspected. Such records are flagged as tests.
+    const email = (getStoredValue(page, 'email') || '').trim().toLowerCase() || (testing ? 'testing.mode@example.com' : '');
     if (!email) return null;
 
     // Use the next available sequence after the highest stored code for this booking type and year.
@@ -1141,6 +1202,8 @@
       // Full copy of every booking-form answer, so View Appointment can show everything submitted.
       submission: collectSubmissionSnapshot(mode),
       submittedAt: new Date().toISOString(),
+      // Bookings made in developer/testing mode are test records, never real appointments.
+      ...(testing ? { testRecord: true } : {}),
       // When (and to which terms version) the applicant agreed before booking.
       termsConsent: getTermsConsent()
     };
@@ -1466,6 +1529,12 @@
     if (!panel || !actions || !record?.code) return;
     const { sections, complete } = buildAppointmentSections(record);
     panel.querySelectorAll(':scope > section.chunk').forEach((section) => section.remove());
+    if (record.testRecord) {
+      const flag = document.createElement('p');
+      flag.className = 'note test-record-note';
+      flag.textContent = 'TEST RECORD: created in developer/testing mode. This is not a real appointment and no payment or notification was made.';
+      sections.unshift(flag);
+    }
     if (!complete) {
       const note = document.createElement('p');
       note.className = 'note appointment-record-note';
@@ -2586,7 +2655,7 @@
     document.addEventListener('click', (event) => {
       const startBooking = event.target.closest('.gateway .type-buttons a');
       if (startBooking) {
-        if (!getTermsConsent()) {
+        if (!getTermsConsent() && !isDeveloperTestingMode()) {
           event.preventDefault();
           showConsentReminder('To start booking, open “View Full Terms & Conditions and Privacy Policy”, read them, and agree at the bottom of that page.');
           document.querySelector('.gateway .terms-link')?.focus();
