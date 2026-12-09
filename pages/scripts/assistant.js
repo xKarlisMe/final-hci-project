@@ -14,6 +14,23 @@
   const scriptUrl = document.currentScript?.src || location.href;
   const siteRoot = new URL('../../', scriptUrl);
   const siteUrl = (path) => new URL(path, siteRoot).href;
+
+  // Developer/testing mode (same rule as common.js): local hosts only, switched on with ?dfa-testing=1
+  // and kept for the browser tab. Only used here to unlock navigation and adjust wording.
+  function isTestingMode() {
+    const host = location.hostname.toLowerCase();
+    const local = location.protocol === 'file:' || host === 'localhost' || host.endsWith('.localhost')
+      || host === '::1' || host === '[::1]' || /^127(?:\.\d{1,3}){3}$/.test(host) || host.endsWith('.test');
+    if (!local) return false;
+    const flag = new URLSearchParams(location.search).get('dfa-testing');
+    if (flag === '1') return true;
+    if (flag === '0') return false;
+    try {
+      return sessionStorage.getItem('dfa-developer-testing-mode') === 'enabled';
+    } catch {
+      return false;
+    }
+  }
   const page = location.pathname.split('/').pop() || 'index.html';
   const folder = location.pathname.split('/').slice(-2, -1)[0] || '';
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -257,8 +274,19 @@
   }
 
   function fieldLabel(control) {
-    const label = control.labels?.[0] || control.closest('fieldset')?.querySelector('legend') || control.closest('label');
-    const text = (label?.textContent || control.getAttribute('aria-label') || control.name || control.id || 'Field').replace(/\*/g, '').replace(/\s+/g, ' ').trim();
+    // Read only the label's own words: a label that wraps a <select> would otherwise include
+    // every option ("YearSelect an option2026 2025 …").
+    const ownText = (node) => {
+      if (!node) return '';
+      const copy = node.cloneNode(true);
+      copy.querySelectorAll('select, option, input, textarea, button, [aria-hidden="true"], .error-message, .field-error').forEach((item) => item.remove());
+      return copy.textContent.replace(/\*/g, '').replace(/\s+/g, ' ').trim();
+    };
+    const legend = ownText(control.closest('fieldset')?.querySelector('legend'));
+    const own = ownText(control.labels?.[0] || control.closest('label'));
+    let text = own || legend || control.getAttribute('aria-label') || control.name || control.id || 'Field';
+    // Short part labels such as Month / Day / Year read better with their group name.
+    if (own && legend && legend !== own && own.split(' ').length <= 2 && /^(month|day|year|hour|minute)$/i.test(own)) text = `${legend} · ${own}`;
     const applicant = control.closest('.applicant-group')?.querySelector('.applicant-label')?.firstChild?.textContent.trim();
     return applicant ? `${applicant}: ${text}` : text;
   }
@@ -723,7 +751,11 @@
     }
     return {
       text: `${missing.length} required field${missing.length === 1 ? ' is' : 's are'} still empty on this screen. Tap one to go to it:`,
-      blocks: [{ type: 'fields', items: missing.slice(0, 12) }, missing.length > 12 ? { type: 'note', text: `…and ${missing.length - 12} more further down.` } : null].filter(Boolean),
+      blocks: [
+        { type: 'fields', items: missing.slice(0, 12) },
+        missing.length > 12 ? { type: 'note', text: `…and ${missing.length - 12} more further down.` } : null,
+        isTestingMode() ? { type: 'note', text: 'Developer/testing mode is on, so you can continue without these. Regular users must fill them in.' } : null,
+      ].filter(Boolean),
       why: 'I checked only whether each required field is empty. I did not read or keep what you typed.',
     };
   }

@@ -1372,3 +1372,111 @@ html.m3-theme-switching *::after {
     transform: none;
   }
 }
+
+/* ---- Leave confirmation sheet (Requirements and Advisories) ---- */
+.m3-confirm {
+  max-width: 560px;
+}
+
+.m3-confirm-body {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  padding: 0 24px 8px;
+}
+
+.m3-confirm-body .m3-sheet-title {
+  padding: 0;
+}
+
+.m3-confirm-icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--m3-shape-full);
+  background: var(--m3-secondary-container, #d7e3f7);
+  color: var(--m3-on-secondary-container, #103a67);
+}
+
+.m3-confirm-icon svg {
+  width: 24px;
+  height: 24px;
+  fill: currentColor;
+}
+
+.m3-confirm-text {
+  margin: 0;
+  color: var(--m3-on-surface-variant);
+  font: var(--m3-body-medium);
+}
+
+.m3-confirm-text strong {
+  color: var(--m3-on-surface);
+}
+
+.m3-confirm-url {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  margin: 4px 0 0;
+  padding: 8px 12px;
+  border-radius: var(--m3-shape-s, 8px);
+  background: var(--m3-surface-container, #ecf0f6);
+  color: var(--m3-on-surface);
+  font: var(--m3-body-small, 400 13px/18px Inter, Arial, sans-serif);
+  overflow-wrap: anywhere;
+}
+
+.m3-confirm-url svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  fill: var(--m3-on-surface-variant);
+}
+
+.m3-confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 16px 24px 8px;
+}
+
+.m3-confirm-actions .btn {
+  flex: 1 1 0;
+  min-height: 48px;
+  max-width: 200px;
+  width: auto;
+  margin: 0;
+}
+
+/* Wider screens: show it as a centred dialog rather than a bottom sheet. */
+@media (min-width: 600px) {
+  .m3-confirm {
+    inset: 0;
+    margin: auto;
+    height: fit-content;
+    border-radius: var(--m3-shape-xl);
+    padding-top: 0;
+    transform: translateY(24px);
+    opacity: 0;
+    transition: transform var(--m3-duration-medium) var(--m3-ease-decelerate), opacity var(--m3-duration-medium) var(--m3-ease-standard);
+  }
+
+  .m3-confirm.is-open {
+    transform: none;
+    opacity: 1;
+  }
+
+  .m3-confirm .m3-sheet-handle {
+    height: 24px;
+    visibility: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .m3-confirm {
+    transition: none !important;
+  }
+}

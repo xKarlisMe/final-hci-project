@@ -67,6 +67,16 @@ Phones and tablets (up to 1023px) follow Android Material Design 3. The layer is
   - History is kept for this tab only, with emails, numbers and codes masked.
   - You can delete the history and reset the settings.
 
+## Developer/testing mode
+
+Testing mode runs on the same pages and code as the normal site, so it always includes the latest changes. It works only on local addresses (`localhost`, `127.0.0.1`, `*.test` or `file://`). Turn it on by adding `?dfa-testing=1` to any page, for example `http://localhost/HCI-New%20Update/index.html?dfa-testing=1`. It stays on for that browser tab until you press **Exit testing mode** or open a page with `?dfa-testing=0`.
+
+- Required-field, dropdown, step-order and Terms consent checks are skipped, so you can open any stage. The amber banner on each page has a "Jump to any page" list.
+- Bookings are saved as TEST RECORDS and labelled as such in View Appointment. Payments are simulated.
+- On phones and tablets, the menu drawer links every booking step instead of showing later steps as locked.
+- The AI assistant works as usual. When it lists missing fields, it notes that testing mode lets you continue without them.
+- Without the flag, regular users get the normal checks.
+
 ## Open screens
 
 - [Index](index.html)

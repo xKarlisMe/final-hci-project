@@ -12,6 +12,23 @@
   const siteRoot = new URL('../../', scriptUrl);
   const siteUrl = (path) => new URL(path, siteRoot).href;
 
+  // Developer/testing mode (same rule as common.js): local hosts only, switched on with ?dfa-testing=1
+  // and kept for the browser tab. Only used here to unlock navigation and adjust wording.
+  function isTestingMode() {
+    const host = location.hostname.toLowerCase();
+    const local = location.protocol === 'file:' || host === 'localhost' || host.endsWith('.localhost')
+      || host === '::1' || host === '[::1]' || /^127(?:\.\d{1,3}){3}$/.test(host) || host.endsWith('.test');
+    if (!local) return false;
+    const flag = new URLSearchParams(location.search).get('dfa-testing');
+    if (flag === '1') return true;
+    if (flag === '0') return false;
+    try {
+      return sessionStorage.getItem('dfa-developer-testing-mode') === 'enabled';
+    } catch {
+      return false;
+    }
+  }
+
   // ---- Theme (runs before first paint) ----
   const THEME_KEY = 'dfa-theme:v1';
   const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
@@ -77,6 +94,7 @@
 
   // ---- Icons (Material Symbols, 24dp) ----
   const ICONS = {
+    openInNew: 'M19 19H5V5h7V3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z',
     menu: 'M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z',
     close: 'M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z',
     home: 'M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z',
@@ -188,10 +206,10 @@
   // ---- Destinations ----
   const destinations = [
     { id: 'home', label: 'Home', name: 'Home', icon: 'home', href: siteUrl('pages/homepage/index.html') },
-    { id: 'requirements', label: 'Requirements', name: 'Requirements', icon: 'description', href: 'https://consular.dfa.gov.ph/passport-requirements-page/', external: true },
+    { id: 'requirements', label: 'Requirements', name: 'Requirements', icon: 'description', href: 'https://consular.dfa.gov.ph/passport-requirements-page/', external: true, confirm: true },
     { id: 'book', label: 'Book', name: 'Book Appointment', icon: 'event', href: siteUrl('pages/homepage/book-appointment.html') },
     { id: 'view', label: 'View', name: 'View Appointment', icon: 'search', href: siteUrl('pages/other/view-appointment.html') },
-    { id: 'advisories', label: 'Advisories', name: 'Advisories', icon: 'campaign', href: 'https://consular.dfa.gov.ph/advisories/', external: true },
+    { id: 'advisories', label: 'Advisories', name: 'Advisories', icon: 'campaign', href: 'https://consular.dfa.gov.ph/advisories/', external: true, confirm: true },
   ];
 
   function currentDestination() {
@@ -294,6 +312,8 @@
         'aria-current': item.id === current ? 'page' : null,
         target: item.external ? '_blank' : null,
         rel: item.external ? 'noopener noreferrer' : null,
+        'data-m3-confirm': item.confirm ? item.id : null,
+        'aria-haspopup': item.confirm ? 'dialog' : null,
       }, `<span class="m3-nav-indicator">${icon(item.icon)}</span><span class="m3-nav-label">${item.label}</span>`);
       nav.append(link);
     });
@@ -339,6 +359,10 @@
       if (step.classList.contains('done') && href) {
         return `<a class="m3-drawer-item is-done" href="${href}">${badge}<span>${label}</span><small>Done</small></a>`;
       }
+      // Testing mode lets any step be opened, so later steps link instead of showing as locked.
+      if (href && isTestingMode()) {
+        return `<a class="m3-drawer-item" href="${href}">${badge}<span>${label}</span><small>Test</small></a>`;
+      }
       return `<span class="m3-drawer-item" aria-disabled="true">${badge}<span>${label}</span><small>Locked</small></span>`;
     }).join('');
     return `<hr><p class="m3-drawer-section" id="m3-drawer-steps">This booking · ${heading}</p><nav aria-labelledby="m3-drawer-steps">${items}</nav>`;
@@ -347,7 +371,7 @@
   function buildDrawer() {
     if (!menuButton) return;
     const current = currentDestination();
-    const destinationItems = destinations.map((item) => `<a class="m3-drawer-item" href="${item.href}"${item.id === current ? ' aria-current="page"' : ''}${item.external ? ' target="_blank" rel="noopener noreferrer"' : ''}>${icon(item.icon)}<span>${item.name}</span>${item.external ? '<small aria-label="opens in a new tab">↗</small>' : ''}</a>`).join('');
+    const destinationItems = destinations.map((item) => `<a class="m3-drawer-item" href="${item.href}"${item.id === current ? ' aria-current="page"' : ''}${item.external ? ' target="_blank" rel="noopener noreferrer"' : ''}${item.confirm ? ` data-m3-confirm="${item.id}" aria-haspopup="dialog"` : ''}>${icon(item.icon)}<span>${item.name}</span>${item.external ? '<small aria-label="opens in a new tab">↗</small>' : ''}</a>`).join('');
     const termsCurrent = page === 'terms-privacy.html' ? ' aria-current="page"' : '';
     drawer = createElement('dialog', { className: 'm3-drawer', id: 'm3-drawer', 'aria-label': 'Navigation menu' }, `
       <div class="m3-drawer-inner">
@@ -517,6 +541,74 @@
     await wait(250);
     sheet.close();
     if (restoreFocus) sheetReturnFocus?.focus?.();
+  }
+
+  // ---- Leave confirmation (Requirements and Advisories) ----
+  // These two destinations are on the DFA Consular website. Ask before opening them; nothing is
+  // opened unless the user picks Continue.
+  let confirmDialog = null;
+  let confirmReturnFocus = null;
+
+  function closeLeaveConfirm(restoreFocus = true) {
+    if (!confirmDialog?.open) return Promise.resolve();
+    confirmDialog.classList.remove('is-open');
+    if (!drawer?.open) root.classList.remove('m3-overlay-open');
+    return wait(250).then(() => {
+      confirmDialog.close();
+      if (restoreFocus) confirmReturnFocus?.focus?.();
+    });
+  }
+
+  function openLeaveConfirm(item, origin) {
+    if (!confirmDialog) {
+      confirmDialog = createElement('dialog', { className: 'm3-sheet m3-confirm', role: 'alertdialog', 'aria-modal': 'true', 'aria-labelledby': 'm3-confirm-title', 'aria-describedby': 'm3-confirm-text' });
+      body.append(confirmDialog);
+      confirmDialog.addEventListener('cancel', (event) => {
+        event.preventDefault();
+        closeLeaveConfirm();
+      });
+      confirmDialog.addEventListener('click', (event) => {
+        if (event.target === confirmDialog) closeLeaveConfirm();
+      });
+    }
+    const url = new URL(item.href);
+    const shown = `${url.hostname}${url.pathname.replace(/\/$/, '')}`;
+    confirmReturnFocus = origin;
+    confirmDialog.innerHTML = `<button type="button" class="m3-sheet-handle" aria-label="Close"></button>
+      <div class="m3-confirm-body">
+        <span class="m3-confirm-icon" aria-hidden="true">${icon(item.icon)}</span>
+        <h2 class="m3-sheet-title" id="m3-confirm-title">Go to ${item.name}?</h2>
+        <p class="m3-confirm-text" id="m3-confirm-text">You are about to open the <strong>${item.name}</strong> page on the DFA Consular website in a new tab. Your booking progress here stays as it is.</p>
+        <p class="m3-confirm-url">${icon('openInNew')}<span>${shown}</span></p>
+      </div>
+      <div class="m3-confirm-actions">
+        <button type="button" class="btn secondary" data-confirm-cancel>Cancel</button>
+        <button type="button" class="btn primary" data-confirm-continue>Continue</button>
+      </div>`;
+    confirmDialog.querySelector('[data-confirm-cancel]').addEventListener('click', () => closeLeaveConfirm());
+    confirmDialog.querySelector('[data-confirm-continue]').addEventListener('click', () => {
+      // Open synchronously inside the click so pop-up blockers allow the new tab.
+      window.open(item.href, '_blank', 'noopener,noreferrer');
+      closeLeaveConfirm(false);
+      closeDrawer();
+    });
+    attachSheetDrag(confirmDialog.querySelector('.m3-sheet-handle'), confirmDialog, () => closeLeaveConfirm());
+    confirmDialog.showModal();
+    void confirmDialog.offsetWidth;
+    confirmDialog.classList.add('is-open');
+    root.classList.add('m3-overlay-open');
+    confirmDialog.querySelector('[data-confirm-cancel]').focus();
+  }
+
+  function enhanceLeaveConfirm() {
+    document.addEventListener('click', (event) => {
+      const link = event.target.closest('a[data-m3-confirm]');
+      if (!link) return;
+      const item = destinations.find((entry) => entry.id === link.dataset.m3Confirm);
+      if (!item) return;
+      event.preventDefault();
+      openLeaveConfirm(item, link);
+    });
   }
 
   // ---- Long-press context menus ----
@@ -910,6 +1002,7 @@
     enhanceActionBar();
     enhancePickerSheets();
     enhanceModalPage();
+    enhanceLeaveConfirm();
     enhanceLongPress();
     watchApplicantCards();
     enhanceLoadingStates();

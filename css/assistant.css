@@ -193,7 +193,13 @@ html:not([data-theme="dark"]) .ai-entry::before {
 }
 
 .ai-why > p {
-  margin-bottom: 4px;
+  margin: 4px 0 8px;
+}
+
+/* Keep the "Why this answer?" note visibly apart from the answer above it. */
+.ai-msg > .ai-why {
+  padding-top: 4px;
+  border-top: 1px solid color-mix(in srgb, var(--ai-tertiary) 18%, transparent);
 }
 
 .ai-link {
@@ -407,7 +413,8 @@ html:not([data-theme="dark"]) .ai-entry::before {
 #ai-pane-chat:not([hidden]) {
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto auto auto;
-  gap: 8px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
   overflow: hidden;
   padding-bottom: calc(8px + var(--m3-safe-bottom, 0px));
 }
@@ -437,10 +444,16 @@ html:not([data-theme="dark"]) .ai-entry::before {
 .ai-thread {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 16px;
+  min-width: 0;
+  overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 4px 0 8px;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  /* Room on every side so 1px borders and rounded corners are never cut by the scroll edge. */
+  padding: 6px 10px 16px 4px;
+  scroll-padding-bottom: 16px;
 }
 
 .ai-history-note {
@@ -451,16 +464,42 @@ html:not([data-theme="dark"]) .ai-entry::before {
 
 .ai-msg {
   display: grid;
-  gap: 8px;
-  max-width: 92%;
-  padding: 12px 14px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  flex: none;
+  min-width: 0;
+  box-sizing: border-box;
+  max-width: min(92%, 100%);
+  padding: 14px 16px;
   font-size: 15px;
   line-height: 22px;
+  overflow-wrap: anywhere;
+  word-break: normal;
   animation: ai-card-in var(--m3-duration-medium, 250ms) var(--m3-ease-decelerate, ease-out);
 }
 
 .ai-msg p {
+  margin: 0;
   color: inherit;
+}
+
+.ai-msg > *,
+.ai-msg li,
+.ai-msg button {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* Rich answers (lists, field reports, fees, task steps) use the full bubble width. */
+.ai-msg-ai:has(.ai-fields, .ai-checklist, .ai-fees, .ai-steps, .ai-actions, .ai-task) {
+  width: 100%;
+  max-width: 100%;
+}
+
+/* Consecutive messages from the same side sit a little closer than a change of speaker. */
+.ai-msg-user + .ai-msg-user,
+.ai-msg-ai + .ai-msg-ai {
+  margin-top: -4px;
 }
 
 .ai-msg-user {
@@ -477,6 +516,7 @@ html:not([data-theme="dark"]) .ai-entry::before {
 
 .ai-msg-ai {
   align-self: flex-start;
+  margin-right: auto;
   border-radius: 20px 20px 20px 4px;
   border: 1px solid color-mix(in srgb, var(--ai-tertiary) 30%, transparent);
   background: var(--ai-surface);
@@ -542,7 +582,7 @@ html:not([data-theme="dark"]) .ai-entry::before {
 .ai-fields,
 .ai-checklist {
   display: grid;
-  gap: 4px;
+  gap: 8px;
   margin: 0;
   padding-left: 20px;
 }
@@ -567,26 +607,31 @@ html:not([data-theme="dark"]) .ai-entry::before {
   display: flex;
   align-items: center;
   width: 100%;
-  min-height: 44px;
-  padding: 8px 12px;
+  gap: 12px;
+  min-height: 48px;
+  padding: 10px 14px;
   border: 1px solid var(--m3-outline-variant, #c4ccd6);
   border-radius: var(--m3-shape-s, 8px);
   background: var(--m3-surface, #fff);
   color: var(--m3-on-surface, #172f50);
   font: inherit;
   font-size: 14px;
+  line-height: 20px;
   text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .ai-field-link::after {
   content: '→';
+  flex: none;
   margin-left: auto;
   color: var(--ai-tertiary);
 }
 
 .ai-fees {
   display: grid;
-  gap: 4px;
+  gap: 8px;
   padding: 12px;
   border-radius: var(--m3-shape-m, 12px);
   background: var(--m3-surface-container, #ecf0f6);
@@ -608,7 +653,7 @@ html:not([data-theme="dark"]) .ai-entry::before {
 
 .ai-steps {
   display: grid;
-  gap: 4px;
+  gap: 8px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -616,7 +661,8 @@ html:not([data-theme="dark"]) .ai-entry::before {
 
 .ai-steps li {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
+  min-width: 0;
   gap: 10px;
   min-height: 32px;
   font-size: 14px;
@@ -682,6 +728,19 @@ html:not([data-theme="dark"]) .ai-entry::before {
 
 .ai-chip-row {
   flex-wrap: wrap;
+  overflow-x: visible;
+}
+
+.ai-chip-row .ai-chip {
+  white-space: normal;
+  text-align: left;
+  line-height: 20px;
+  padding-block: 10px;
+}
+
+.ai-suggestions {
+  padding-top: 4px;
+  border-top: 1px solid var(--m3-outline-variant, #c4ccd6);
 }
 
 .ai-suggestions::-webkit-scrollbar {
@@ -770,8 +829,9 @@ html:not([data-theme="dark"]) .ai-entry::before {
 /* ---- Task cards (chat and Tasks tab) ---- */
 .ai-task {
   display: grid;
-  gap: 8px;
-  padding: 12px;
+  gap: 10px;
+  min-width: 0;
+  padding: 14px;
   border: 1px solid var(--m3-outline-variant, #c4ccd6);
   border-radius: var(--m3-shape-m, 12px);
   background: var(--m3-surface, #fff);
@@ -948,5 +1008,21 @@ html[data-theme="dark"] .ai-card.chunk.is-success {
 
   .ai-card-host > .ai-card ~ .ai-card {
     display: none;
+  }
+}
+
+/* Small phones: slightly wider bubbles and tighter outer padding so text keeps its width. */
+@media (max-width: 400px) {
+  #ai-pane-chat:not([hidden]) {
+    padding-inline: 12px;
+  }
+
+  .ai-thread {
+    padding-right: 6px;
+  }
+
+  .ai-msg {
+    max-width: 96%;
+    padding: 12px 14px;
   }
 }
