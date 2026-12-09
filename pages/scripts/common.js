@@ -452,7 +452,7 @@
         ['Step 3 · Application & contact', 'pages/individual/application-contact.html'], ['Step 4 · Review & payment', 'pages/individual/review-payment.html'],
         ['Payment · E-wallet', 'pages/individual/payment-wallet.html'], ['Payment · Bank', 'pages/individual/payment-bank.html'], ['Payment · QR', 'pages/individual/payment-qr.html'],
         ['Confirmation', 'pages/individual/confirmation.html']]],
-      ['Group booking', [['Step 1 · Schedule & applicants', 'pages/group/group-site.html'], ['Step 2 · Applicants & family', 'pages/group/group-personal.html'],
+      ['Group booking', [['Step 1 · Schedule', 'pages/group/group-site.html'], ['Step 2 · Applicants & family (add/remove)', 'pages/group/group-personal.html'],
         ['Step 3 · Application & contact', 'pages/group/group-step-3.html'], ['Step 4 · Review', 'pages/group/group-review.html'],
         ['Payment · E-wallet', 'pages/group/group-payment-wallet.html'], ['Payment · Bank', 'pages/group/group-payment-bank.html'], ['Payment · QR', 'pages/group/group-payment-qr.html'],
         ['Confirmation', 'pages/group/group-confirmation.html']]],
@@ -829,7 +829,7 @@
       : { url: 'group-step-3.html', name: 'Step 3 · Application & Contact Information' };
   }
 
-  // Applicants can only be added on Step 1. If an applicant was added (or details are otherwise missing),
+  // Applicants can only be added on Step 2. If an applicant was added (or details are otherwise missing),
   // later group steps send the user back to the first step with missing details instead of skipping ahead.
   const groupStepNoticeKey = 'dfa-group-step-notice:v1';
   function enforceGroupStepOrder() {
@@ -845,7 +845,7 @@
       if (missing) {
         const step = groupStepForPage(missing.page);
         try {
-          sessionStorage.setItem(groupStepNoticeKey, `Complete Applicant ${missing.applicant}’s details on this step before continuing. Every applicant added on Step 1 needs their information in Steps 2 and 3.`);
+          sessionStorage.setItem(groupStepNoticeKey, `Complete Applicant ${missing.applicant}’s details on this step before continuing. Every applicant in the group needs their information in Steps 2 and 3.`);
         } catch {
           // The redirect still happens without the explanatory note.
         }
@@ -2397,7 +2397,7 @@
         label.append(marker);
       }
     });
-    // No per-card remove button: the group size is managed only on Step 1.
+    // No per-card remove button: the group size is managed only by the Step 2 manager.
     return section;
   }
 
@@ -2447,7 +2447,14 @@
         if (remove) {
           remove.disabled = count <= 2;
           remove.textContent = count <= 2 ? 'Minimum 2 applicants' : '− Remove 1 Applicant';
-          remove.setAttribute('aria-label', count <= 2 ? 'Minimum 2 applicants' : 'Remove the last additional applicant');
+          remove.setAttribute('aria-label', count <= 2 ? 'Minimum 2 applicants' : `Remove Applicant ${count}`);
+        }
+        const status = item.querySelector('.manager-status');
+        if (status) {
+          status.classList.toggle('limit', count >= groupApplicantLimit);
+          status.textContent = count >= groupApplicantLimit
+            ? 'Maximum reached: a group booking can include up to 5 applicants.'
+            : `You can add ${groupApplicantLimit - count} more applicant${groupApplicantLimit - count === 1 ? '' : 's'}.`;
         }
       });
       const overviewCount = [...document.querySelectorAll('section.chunk dt')]
@@ -2468,8 +2475,11 @@
         const action = event.target.closest('.manager-actions button');
         if (!action) return;
         const [add, remove] = manager.querySelectorAll('.manager-actions button');
-        if (action === add && count < groupApplicantLimit) count++;
-        else if (action === remove && count > 2) {
+        let added = false;
+        if (action === add && count < groupApplicantLimit) {
+          count++;
+          added = true;
+        } else if (action === remove && count > 2) {
           // Removing the last applicant deletes the details already entered for them, so confirm first.
           if (hasStoredApplicantValues(count) && !window.confirm(`Remove Applicant ${count}? The details already entered for Applicant ${count} in Steps 2 and 3 will be deleted.`)) return;
           clearApplicantValues(count);
@@ -2479,6 +2489,12 @@
         initializeBirthdates();
         updateOccupationFields();
         updateProvinceFields();
+        // Bring the new applicant's card into view and focus its first field.
+        if (added) {
+          const card = document.querySelector(`.additional > [data-applicant-index="${count}"]`);
+          card?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          card?.querySelector('input, select, textarea')?.focus({ preventScroll: true });
+        }
       });
     });
 

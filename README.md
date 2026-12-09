@@ -30,6 +30,43 @@ Remaining prototype limitations: native select and birthdate option menus vary b
 
 Required controls display a reminder when left blank or when a user tries to continue. Phone fields accept digits only, email fields use browser email validation, and name fields accept letters and common name punctuation. Sample values are shown as placeholders rather than prefilled answers.
 
+## Mobile platform layer (Material Design 3)
+
+Phones and tablets (up to 1023px) follow Android Material Design 3. The layer is additive: `css/mobile.css` and `pages/scripts/mobile.js` load after the original styles on every screen, and `common.js` form handling is unchanged.
+
+- **Navigation:** the navy header becomes a pinned top app bar with a menu button and a light/dark switch. The menu opens a modal navigation drawer that lists every destination, Terms & Privacy, and the current booking's steps. Swipe it closed, or swipe in from the left edge to open it. Top-level screens get a five-item navigation bar that hides while you scroll down. Home has an extended "Book appointment" FAB. Booking steps hide the navigation bar and pin Back/Continue to the bottom of the screen.
+- **Sheets:** on phones, the calendar and date-of-birth pickers, the cancellation dialogs, the payment reminder and the long-press menus open as modal bottom sheets. Drag a sheet down or tap the scrim to close it.
+- **Touch:** controls get ripples, a pressed state and a loading spinner on Continue. You can swipe left or right between payment channels, and swipe or mouse-drag the home service cards. Press and hold (or right-click) an appointment code or a group applicant heading to open a context menu.
+- **Tokens:** M3 colour roles, a type scale, an 8pt spacing grid, 4/8-column layouts, 48dp touch targets and 150–300ms motion. All motion respects reduced-motion settings.
+- **Themes:** light, dark, or automatic (follows the device). The choice is saved per browser. `css/theme-dark.css` is generated from `styles.css` by `python tools/generate-dark-theme.py`; run the script again after changing colours in `styles.css`. Hand-tuned dark styles live in `mobile.css`.
+- **Touch-target check:** add `m3-audit=1` to a screen's query string. Controls smaller than 44×44 get a dashed red outline, and the list is stored in `<html data-m3-audit>`.
+
+## AI assistant (Track A)
+
+`pages/scripts/assistant.js` and `css/assistant.css` add an AI assistant to every screen except the cancellation dialogs. Open it with the sparkle button in the top bar, or from the menu drawer.
+
+- **Conversation:** type or speak. Language understanding is rule-based and runs in the browser: weighted keywords, typo tolerance, and English plus common Filipino phrasing. It also picks out numbers, dates, appointment codes and fee options from what you type. No text is sent to a server. Voice uses the browser's speech recognition (some browsers process audio online), so the assistant asks before the first use.
+- **Contextual cards:** "AI suggestion" cards appear under the page title, for example:
+  - the earliest available date
+  - required fields left (updates as you type)
+  - room for more applicants
+  - an estimated total before payment
+  - continuing a saved draft
+  - keeping your appointment code safe
+- **Tasks:** picking a date and time, adding or removing applicants, filling in the look-up form, changing the theme, and deleting a draft are each shown as a plan first and run only after you confirm. The Tasks tab lists every task step by step, and you can stop or undo where possible. The assistant never accepts the terms, pays, submits a form or cancels an appointment for you.
+- **Generated answers:** replies can include lists, checklists, fee breakdowns, date chips, missing-field links, step plans and task cards. They use the same design system components.
+- **Fairness:**
+  - Suggestions use only the screen, the calendar and booking progress, never personal characteristics.
+  - Requests to rank people by a personal trait are declined.
+  - All open dates are always listed, not just one.
+- **Transparency:**
+  - Everything the assistant produces carries an "AI" badge, uses a violet colour, and has a "Why this answer?" or "Why am I seeing this?" note.
+  - A status line shows Ready, Listening, Thinking, Writing, Running, Done or Error.
+- **Privacy tab:**
+  - Each feature can be switched on or off: suggestions, form checks, use of typed details (off by default), voice, read aloud (on-device voices only), and history.
+  - History is kept for this tab only, with emails, numbers and codes masked.
+  - You can delete the history and reset the settings.
+
 ## Open screens
 
 - [Index](index.html)
