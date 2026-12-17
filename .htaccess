@@ -1,0 +1,9 @@
+# Development caching rules: make the browser check with the server on every
+# load, so edits to HTML, CSS, JS and images show up on a normal refresh.
+# Unchanged files still return a quick "304 Not Modified" instead of a full download.
+<IfModule mod_headers.c>
+  <FilesMatch "\.(html?|css|js|json|svg|png|jpe?g|gif|webp|ico|woff2?)$">
+    Header set Cache-Control "no-cache, must-revalidate"
+    Header unset Expires
+  </FilesMatch>
+</IfModule>
