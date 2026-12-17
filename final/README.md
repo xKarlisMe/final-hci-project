@@ -10,11 +10,12 @@ This continues the Midterm "Comprehensive UX/UI Ecosystem Redesign" (the web pro
 |---|---|---|
 | `prototype/` | Working high-fidelity mobile prototype (HTML/CSS/JS, no install) | Source for Deliverable 2; used in testing and the demo |
 | `figma/FIGMA-BUILD-GUIDE.md` | Step-by-step rebuild in Figma: variables, components, flows, Smart Animate timings | **Deliverable 2** |
-| `usability-kit/index.html` | Test protocol, script, session logger with stopwatch, SUS form, auto-calculated metrics and comparison matrix, raw logs, print-to-PDF | **Deliverable 3** |
+| `usability-kit/index.html` | Test protocol (T1–T5), script, session logger with stopwatch, SUS form, auto-calculated metrics and comparison matrix, raw logs, blank paper sheets, print-to-PDF | **Deliverable 3** |
 | `brief/hci-brief.html` | 2-page Architectural & Ethical Impact Brief with data-flow diagram | **Deliverable 4** |
-| `deck/deck.html` + `deck/speaker-notes.md` | 18-slide, 20-minute defense deck + who says what | **Deliverable 1** |
-| `pdf/` | Built PDFs of the deck and brief | Submit these |
-| `screenshots/` | 39 screenshots of every screen and state (light and dark) | Deck, Figma reference |
+| `deck/deck.html` + `deck/speaker-notes.md` | 20-slide, 20-minute defense deck + who says what | **Deliverable 1** |
+| `pdf/` | Built PDFs of the deck, usability report and brief | Submit these |
+| `screenshots/` | 46 screenshots: every app screen and state (light and dark) plus the booking website on a phone (`40-`–`46-web-…`) | Deck, Figma reference |
+| `.shots/` | Script that retakes the website screenshots (`./shoot.sh <shot> <name>`) | — |
 | `data/wcag-scan.json` | Raw automated WCAG scan (Midterm 33 pages vs Final 42 states) | Evidence for Deliverable 3 |
 | `data/figma-link.js` | Paste the Figma prototype link here | Used by the deck |
 | `build-pdfs.ps1` | Rebuilds the deck and brief PDFs | — |
@@ -58,11 +59,11 @@ Pick one:
 | Transitions 150–300 ms, dark/light, 8-pt variables | Done in code; Figma variables listed in guide §2 |
 | Track A AI: assistant, voice, predictive card, agentic automation, generative UI | Done |
 | AI ethics: badges, explainability, privacy controls, bias mitigation | Done |
-| 2-page Impact Brief with flow diagrams | Done → `pdf/4-…Brief.pdf` |
+| 2-page Impact Brief with flow diagrams | Done → `pdf/4-…Brief.pdf` (includes the website task assistant) |
 | WCAG contrast baseline vs final | **Measured**: Midterm 8 → Final 0 |
 | **Figma prototype (public link)** | **TO DO**: follow `figma/FIGMA-BUILD-GUIDE.md`, then paste the link into `data/figma-link.js` |
 | **Usability sessions with ≥ 5 participants** | **TO DO**: run them with `usability-kit/` (no results have been made up) |
-| **Usability report PDF** | **TO DO** after the sessions: kit → Data → *Print / Save report as PDF* → save as `pdf/3-Usability-Testing-Dataset-Metric-Summary.pdf` |
+| **Usability report PDF** | Pre-session edition built → `pdf/3-…Summary.pdf` (protocol, tasks, metrics, blank sheets; results empty and marked as such). **TO DO** after the sessions: kit → Data → *Print / Save report as PDF* and save over that file |
 | **Results in the deck** | **TO DO**: kit → Data → *Export results.js* → save into `data/` → run `build-pdfs.ps1` |
 
 ## Testing-day checklist
@@ -71,6 +72,8 @@ Pick one:
 2. Laptop: open `usability-kit/index.html` (always in the **same browser**, because data is saved there). *Export JSON backup* after every session.
 3. For each participant: Logger → *Add participant* → fill in their background → follow the script in the Protocol tab → time T1–T3 on the version they start with, then the other version, then T4 on the Final → SUS for each version + the 3 AI questions.
 4. In the Final prototype, *Reset demo data* between participants. For the Midterm site, give them the scenario card (code `OCA-7Q2K-1194`, email `maria.santos@example.com`).
+   - The Midterm baseline is the website as it was at commit `30bae80` (before the mobile layer and assistant). Host it separately: `git worktree add ../midterm-baseline 30bae80`.
+   - For T5, open the current booking website in a fresh private tab, accept the Terms, choose Individual and stop on Step 1. Don't use testing mode.
 5. After all sessions: fill in *Key findings & iteration log* (Results tab), make any fixes, export `results.js`, rebuild PDFs, print the report.
 
 ## Rebuild the PDFs
@@ -79,7 +82,7 @@ Pick one:
 powershell -ExecutionPolicy Bypass -File ".\final\build-pdfs.ps1"
 ```
 
-This writes `pdf/1-Final-Defense-Slide-Deck.pdf` and `pdf/4-Emerging-HCI-Architectural-Ethical-Brief.pdf`. To change slide text, edit `deck/deck.html` and rebuild.
+This writes `pdf/1-Final-Defense-Slide-Deck.pdf`, `pdf/3-Usability-Testing-Dataset-Metric-Summary.pdf` (pre-session edition, from a clean browser profile) and `pdf/4-Emerging-HCI-Architectural-Ethical-Brief.pdf`. Once you have session data, print Deliverable 3 from the kit instead, or the rebuild will overwrite it with the empty edition. To change slide text, edit `deck/deck.html` and rebuild.
 
 ## Honest limits
 

@@ -40,8 +40,8 @@
 <section class="page">
   <header>
     <div><h1>Architectural &amp; Ethical Impact Brief</h1>
-      <div class="sub">Track A — Artificial Intelligence in UX · DFA Passport Appointment mobile prototype (Material Design 3)</div></div>
-    <div class="meta">IT 114 HCI 2 · Final Project · Deliverable 4<br>Ganon · Laurente · Sabarillo · Layson · November 2026</div>
+      <div class="sub">Track A — Artificial Intelligence in UX · DFA Passport Appointment mobile prototype and booking website (Material Design 3)</div></div>
+    <div class="meta">IT 114 HCI 2 · Final Project · Deliverable 4<br>Ganon · Laurente · Sabarillo · Layson · December 2026</div>
   </header>
 
   <h2><span class="n">1</span>Scope: what the AI layer adds</h2>
@@ -52,6 +52,7 @@
     <tr><td><strong>Predictive contextual card</strong></td><td>Home → "Your passport expires in under 5 months"</td><td>Rule-based suggestion from passport expiry; offers a one-tap renewal booking.</td><td>Dismiss, "Why this?", turn off</td></tr>
     <tr><td><strong>Agentic task automation</strong></td><td>"Fill from my profile" (Applicant step); "Review booking" slot proposal in chat</td><td>Pre-fills form fields or office/date/time for the user to review.</td><td>Per-field opt-out, Undo, user pays</td></tr>
     <tr><td><strong>Generative UI state</strong></td><td>Requirements checklist</td><td>Builds a personalised, tickable checklist from an answer.</td><td>Edit, switch, delete</td></tr>
+    <tr><td><strong>Website task assistant</strong><br>Agentic tasks + generative UI</td><td>AI button on every page of the booking website (34 pages)</td><td>Proposes a task card (pick earliest date, fill the look-up form, add/remove group applicants, theme); lists empty required fields as tap-to-jump links.</td><td>Confirm/Cancel per task; "Applied" pop-up with Show/Dismiss</td></tr>
   </table>
 
   <h2><span class="n">2</span>Interaction &amp; data-flow diagram</h2>
@@ -144,22 +145,24 @@
   </svg>
   <p class="muted" style="font-size:7.6pt">Exit at any step: dismiss, "Other dates", edit any field, or close the booking. The AI never reaches step 6 on its own.</p>
 
-  <h2><span class="n">4</span>Accessibility &amp; platform safeguards</h2>
-  <p style="font-size:8.2pt">Material Design 3 on Android: navigation bar, extended FAB, modal bottom sheets (drag to dismiss), dialogs and snackbars. All targets ≥ 48 dp; primary actions sit in the bottom thumb zone. Light and dark colour roles pass WCAG 2.2 AA contrast; an automated scan of 42 app states found <strong>0 contrast failures and 0 targets under 44 px</strong> (Midterm site: 8 contrast failures). Motion is 150–300 ms with M3 easing, and "Reduce motion" (also follows the OS setting) removes it. Text size 90–130 %. Gestures always have a visible alternative: swipe-to-cancel ↔ ⋮ menu ↔ Cancel button; long-press ↔ ⋮ menu (also keyboard ContextMenu).</p>
 
   <div class="foot"><span>Architectural &amp; Ethical Impact Brief — Track A</span><span>Page 1 of 2</span></div>
 </section>
 
 <!-- ============================== PAGE 2 -->
 <section class="page">
-  <h2 style="margin-top:0"><span class="n">5</span>Technical specification</h2>
+  <h2 style="margin-top:0"><span class="n">4</span>Accessibility &amp; platform safeguards</h2>
+  <p style="font-size:8.2pt">Material Design 3 on Android: navigation bar, extended FAB, modal bottom sheets, dialogs and snackbars; targets ≥ 48 dp with primary actions in the thumb zone. An automated scan of 42 app states found <strong>0 contrast failures and 0 targets under 44 px</strong> in light and dark themes (Midterm site: 8 contrast failures). Motion 150–300 ms with a "Reduce motion" setting; text size 90–130 %; every gesture has a visible alternative (⋮ menu, Cancel button). The booking website uses the same layer on a phone; its date-of-birth month list became a 12-button grid because the native dropdown ran off small screens.</p>
+
+  <h2><span class="n">5</span>Technical specification</h2>
   <table>
     <tr><th style="width:17%">Component</th><th style="width:22%">Input</th><th style="width:31%">Processing (prototype → production path)</th><th style="width:16%">Output</th><th>Data kept</th></tr>
     <tr><td><strong>Voice input</strong></td><td>Microphone audio while the voice sheet is open</td><td>Web Speech API (en-PH); scripted fallback where unsupported, labelled "simulated". Production: on-device speech-to-text.</td><td>Editable transcript; sent only on "Done"</td><td>None (audio not stored)</td></tr>
-    <tr><td><strong>Intent matcher</strong></td><td>Question text</td><td>Keyword/pattern rules → 8 topics + High/Low match. Production: an LLM constrained to the same topics, grounded with retrieval (RAG) on the official lists.</td><td>Topic, match level, matched words</td><td>None</td></tr>
+    <tr><td><strong>Intent matcher</strong></td><td>Question text</td><td>Keyword rules → 8 topics + High/Low match. Production: an LLM limited to the same topics, grounded (RAG) on the official lists.</td><td>Topic, match level, matched words</td><td>None</td></tr>
     <tr><td><strong>Answer composer</strong></td><td>Topic + official content</td><td>Templates fill answers from the requirements list, fee table and slot list only; no free-form generation of requirements.</td><td>Answer, source, "Why" panel, actions</td><td>Chat history if switch on</td></tr>
     <tr><td><strong>Suggestion rules</strong></td><td>Passport expiry date, last office</td><td>Deterministic rule: expiry within 6 months and no upcoming renewal → show card.</td><td>Home card + explanation</td><td>Dismissal flag</td></tr>
     <tr><td><strong>Action proposer</strong></td><td>Office named by user; profile fields</td><td>Earliest open slot by date; autofill copies only the fields the user leaves ticked.</td><td>Proposal card / pre-filled form</td><td>Draft booking</td></tr>
+    <tr><td><strong>Task runner</strong> (website)</td><td>Intent + the page's own form fields</td><td>Lists the steps, waits for Confirm, sets the same fields a user would and checks them; never pays, accepts terms or cancels.</td><td>Ticked steps + "Applied" pop-up naming the field</td><td>Booking draft (this tab)</td></tr>
     <tr><td><strong>Controls</strong></td><td>5 switches + clear + export</td><td>Assistant, Smart suggestions, Use my profile (default <strong>off</strong>), Save chat history, Voice input. "Download my data" exports JSON.</td><td>Immediate UI change + snackbar</td><td>Preferences</td></tr>
   </table>
 
@@ -175,9 +178,10 @@
       <table>
         <tr><th style="width:38%">Risk</th><th>Mitigation in the prototype</th></tr>
         <tr><td>Long AI answers compete with the task</td><td>Numbered lists ≤ 7 items (Miller); one primary action per answer; details folded into "Why".</td></tr>
-        <tr><td>Users think the AI already booked</td><td>"Proposed action" label + "nothing is booked until you confirm"; booking still ends on the normal review &amp; pay steps (tested as a misunderstanding error in T4).</td></tr>
+        <tr><td>Users think the AI already booked</td><td>"Proposed action" label + "nothing is booked until you confirm"; booking ends on the normal review &amp; pay steps (T4/T5 error).</td></tr>
         <tr><td>Over-trust in autofilled data</td><td>Purple field tint + "please check" hint on every filled field; Undo snackbar; review screen before payment.</td></tr>
-        <tr><td>Extra choices on Home (Hick's law)</td><td>Only one suggestion card at a time, dismissible, can be switched off; no card if a renewal is already booked.</td></tr>
+        <tr><td>Extra choices on Home (Hick's law)</td><td>One dismissible suggestion card at a time; can be switched off; none if a renewal is booked.</td></tr>
+        <tr><td>User unsure what an AI task changed</td><td>"Applied" pop-up names the value and field; Show jumps to it; Dismiss or auto-hide (6 s).</td></tr>
         <tr><td>Voice errors</td><td>Live transcript shown; user taps Done to send or Cancel.</td></tr>
         <tr><td>AI not wanted / not trusted</td><td>Every task has a non-AI path (booking flow, "Browse requirements"); turning AI off removes all AI UI.</td></tr>
       </table>
@@ -185,7 +189,7 @@
   </div>
 
   <h2><span class="n">7</span>How the ethics claims are validated</h2>
-  <p>Usability task <strong>T4</strong> (AI slot + privacy switch) measures whether people can use the AI safely and find its privacy controls. Final-version sessions add three 5-point statements — "I understood why the assistant gave each answer", "I could tell which content was created by AI", "I felt in control of what the assistant did" — reported with the SUS in Deliverable 3. Any T4 participant who believes the AI booked for them is logged as a misunderstanding error and fed into the iteration log.</p>
+  <p>Usability task <strong>T4</strong> (AI slot + privacy switch) measures whether people can use the AI safely and find its privacy controls; <strong>T5</strong> checks that people know the website's task card changes nothing until Confirm, and can find what it filled. Final-version sessions add three 5-point statements — "I understood why the assistant gave each answer", "I could tell which content was created by AI", "I felt in control of what the assistant did" — reported with the SUS in Deliverable 3. Any T4 participant who believes the AI booked for them is logged as a misunderstanding error and fed into the iteration log.</p>
   <div class="callout"><strong>Honest limits.</strong> The prototype's "AI" is a deterministic, rule-based simulation so that every participant sees identical, safe answers during testing; it shows the <em>interaction and governance design</em>, not model quality. A production version would need model evaluation for accuracy and fairness across Filipino languages, a Data Privacy Act (RA 10173) impact assessment, and DFA content governance before launch.</div>
 
   <div class="foot"><span>Architectural &amp; Ethical Impact Brief — Track A</span><span>Page 2 of 2</span></div>

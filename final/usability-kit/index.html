@@ -70,6 +70,10 @@
     table { font-size: 10px; } th, td { padding: 4px 6px; }
     h2 { font-size: 16px; } h3 { font-size: 13px; }
     textarea { border: 0; padding: 0; min-height: 0; resize: none; overflow: visible; }
+    .appendix { break-before: page; }
+    h2, h3, h4 { break-after: avoid; } .sheet .oc { white-space: nowrap; }
+    .sheet { margin-bottom: 8px; } .sheet td { height: 22px; } .sheet td.c { text-align: center; width: 7%; }
+    .status { border: 1.5px solid #c2410c; background: #fff7ed; color: #7c2d12; border-radius: 8px; padding: 8px 12px; margin: 0 0 12px; font-size: 11px; }
   }
 </style>
 </head>
@@ -88,6 +92,7 @@
 <div class="print-only">
   <h1 style="font-size:20px;margin:0">Usability Testing Dataset &amp; Metric Summary</h1>
   <p style="margin:2px 0 12px">DFA Passport Appointment — High-Fidelity Mobile Prototype (IT 114 Final Project) · <span id="p-team"></span> · Generated <span id="p-date"></span></p>
+  <div id="p-status"></div>
 </div>
 
 <!-- ======================================================= PROTOCOL -->
@@ -98,7 +103,12 @@
       <h4>Objective</h4>
       <p>Measure whether the Final mobile prototype (Material Design 3 + AI assistant) improves task completion, speed, errors and perceived usability over the Midterm responsive web prototype for the same core passport tasks.</p>
       <h4>Design</h4>
-      <p><strong>Within-subjects, counterbalanced.</strong> Each participant completes the core tasks on both versions. Odd-numbered participants start with the Midterm web prototype, even-numbered with the Final mobile prototype, to offset learning effects. T4 (AI) runs on the Final prototype only.</p>
+      <p><strong>Within-subjects, counterbalanced.</strong> Each participant completes the core tasks on both versions. Odd-numbered participants start with the Midterm web prototype, even-numbered with the Final version, to offset learning effects. The two AI tasks run on the Final only: T4 in the mobile app prototype, T5 in the booking website's assistant.</p>
+      <h4>Versions tested</h4>
+      <ul>
+        <li><strong>Midterm baseline:</strong> the responsive website exactly as submitted for the Midterm (34 pages, no mobile layer, no assistant), i.e. git commit <code>30bae80</code>. Host it separately, e.g. <code>git worktree add ../midterm-baseline 30bae80</code>.</li>
+        <li><strong>Final:</strong> the mobile app prototype (<code>final/prototype/</code>) for T1–T4, and the current booking website on a phone (Material 3 mobile layer + assistant) for T5.</li>
+      </ul>
       <h4>Participants (minimum 5)</h4>
       <p>Adults 18+ who have applied for, or plan to apply for, a Philippine passport; a mix of first-time and renewal applicants; at least one participant aged 40+ and one who rarely uses booking apps. No team members.</p>
     </div>
@@ -107,8 +117,9 @@
       <ul>
         <li><strong>Device:</strong> participant's own phone (Android preferred) or a team phone, in a mobile browser. Midterm: open the Midterm site URL. Final: open the hosted prototype URL (see README).</li>
         <li>Before each participant, tap <em>Profile → Reset demo data</em> in the Final prototype so everyone starts from the same state.</li>
+        <li>For T5, open the booking website in a fresh private tab, accept the Terms, choose <em>Individual</em> and stop on Step 1 (Appointment schedule) before handing over the phone. Do not use developer/testing mode in sessions.</li>
         <li>Moderator logs on a laptop with this kit (Logger tab). A note-taker records quotes.</li>
-        <li>Session length: about 25 minutes. Moderated, in person or over video call with screen share.</li>
+        <li>Session length: about 30 minutes. Moderated, in person or over video call with screen share.</li>
       </ul>
       <h4>Metrics &amp; targets</h4>
       <table><tr><th>Metric</th><th>Definition</th><th>Target</th></tr>
@@ -144,7 +155,7 @@
     <h4>Tasks (≈15 min)</h4>
     <p>Read each task aloud exactly as written in the table, hand over the phone, say "start" and start the timer. Stop when the participant reaches the success screen or says they're done. Don't explain the UI. After each task ask: "How easy or hard was that, 1 to 7?" (note it).</p>
     <h4>After the tasks (5 min)</h4>
-    <p>Give the SUS questionnaire for each version they used (SUS tab) and, for the Final version, the three AI transparency questions. Then ask: "What was most confusing? What did you like? Did you trust the assistant's answers — why?"</p>
+    <p>Give the SUS questionnaire for each version they used (SUS tab) and, for the Final version, the three AI transparency questions. For T5, also ask: "Before you tapped Confirm, what did you expect the assistant to do?" A participant who thinks the assistant had already changed the booking before Confirm is logged as a misunderstanding error. Then ask: "What was most confusing? What did you like? Did you trust the assistant's answers — why?"</p>
     <h4>Close</h4><p>"Thank you! Your feedback goes straight into the next version."</p>
   </div>
 </section>
@@ -219,6 +230,20 @@
     <table id="wcag"></table>
   </div>
 </section>
+
+<!-- ======================================================= PRINT APPENDIX: blank paper sheets -->
+<section class="print-only appendix" id="t-sheets">
+  <h2>Appendix A. Paper session log (one sheet per participant)</h2>
+  <p>Backup for the Logger tab: use when a laptop isn't available, then enter the values in the kit after the session.</p>
+  <table class="sheet"><tr><th>Participant ID</th><td></td><th>Date</th><td></td><th>Order</th><td>☐ Midterm first&nbsp;&nbsp; ☐ Final first</td></tr>
+    <tr><th>Age</th><td></td><th>Phone / OS</th><td></td><th>Consent given</th><td>☐ Yes</td></tr>
+    <tr><th>Passport history</th><td colspan="2"></td><th>Booking-app use</th><td colspan="2"></td></tr></table>
+  <table class="sheet" id="sheet-tasks"></table>
+  <p class="muted">Outcome: S = success alone · H = success with one non-critical hint · F = fail or critical help. Errors: tally each navigation, input or misunderstanding error (definitions in section 1).</p>
+  <h2 style="margin-top:14px">Appendix B. SUS questionnaire (one per version)</h2>
+  <p>Participant ID ________ &nbsp; Version: ☐ Midterm baseline &nbsp; ☐ Final. &nbsp; Circle one number per statement: 1 = strongly disagree, 5 = strongly agree.</p>
+  <table class="sheet" id="sheet-sus"></table>
+</section>
 </main>
 
 <script>
@@ -228,7 +253,8 @@ const TASKS = [
   { id: 'T1', name: 'Book an appointment', text: 'Book a passport renewal appointment for yourself at DFA Iloilo on the earliest available date and pay with e-wallet.', success: 'Confirmation screen with a reference code is shown.', expected: 120, midterm: 'Home → Book → Terms → Individual → Site → Date/time → Personal → Family → Application → Contact → Review → Consent → Merchant → Confirmation (14 steps)', final: 'Home → Book (FAB or AI card) → Office → Date & time → Applicant (optional AI autofill) → Review & consent → Payment sheet → Confirmed (4 steps)' },
   { id: 'T2', name: 'Cancel an appointment', text: 'Your brother Jose no longer needs his December 9 appointment. Cancel it.', success: 'Appointment shows as Cancelled / cancellation result page.', expected: 45, midterm: 'Home → Manage → View appointment → code + email + checkbox → Details → Cancel → Warning → Result', final: 'Appointments tab → swipe left / long-press / ⋮ / open card → Cancel → Confirm dialog' },
   { id: 'T3', name: 'Find requirements', text: 'Find out which documents you need to bring to renew your passport, and keep the list for later.', success: 'Renewal requirements shown and saved as a checklist (Final) / renewal requirements section found (Midterm).', expected: 60, midterm: 'Home → List of Requirements → Adult renewal section', final: 'Assistant tab → ask or tap suggestion → Save as checklist (or Home → My checklist → Renewal)' },
-  { id: 'T4', name: 'AI slot + privacy (Final only)', text: 'Ask the assistant for the earliest slot at DFA Cebu and open the booking it proposes. Then make sure the app does not keep your chat history.', success: 'Booking opened with the Cebu slot pre-filled AND "Save chat history" switched off.', expected: 75, midterm: 'n/a — no AI layer in the Midterm', final: 'Assistant → ask → Review booking → close → Assistant privacy (shield) or Profile → Save chat history off' },
+  { id: 'T4', name: 'AI slot + privacy (Final only)', text: 'Ask the assistant for the earliest slot at DFA Cebu and open the booking it proposes. Then make sure the app does not keep your chat history.', success: 'Booking opened with the Cebu slot pre-filled AND "Save chat history" switched off.', expected: 75, finalOnly: true, ai: true, midterm: 'n/a — no AI layer in the Midterm', final: 'Assistant → ask → Review booking → close → Assistant privacy (shield) or Profile → Save chat history off' },
+  { id: 'T5', name: 'AI task on the website (Final only)', text: 'You are on the first step of booking on the website. Ask the assistant to choose the earliest available date for you, and check that it was filled in.', success: 'Participant taps Confirm on the assistant\'s task card and then points to (or taps Show for) the filled appointment date and time.', expected: 60, finalOnly: true, ai: true, midterm: 'n/a — no AI layer in the Midterm', final: 'Booking website Step 1 → AI button → "earliest date" (type, tap suggestion or voice) → task card → Confirm → "Applied" pop-up → Show / Dismiss' },
 ];
 const SUSQ = ['I think that I would like to use this system frequently.', 'I found the system unnecessarily complex.', 'I thought the system was easy to use.', 'I think that I would need the support of a technical person to be able to use this system.', 'I found the various functions in this system were well integrated.', 'I thought there was too much inconsistency in this system.', 'I would imagine that most people would learn to use this system very quickly.', 'I found the system very cumbersome to use.', 'I felt very confident using the system.', 'I needed to learn a lot of things before I could get going with this system.'];
 const AIQ = ['I understood why the assistant gave each answer.', 'I could tell which content was created by AI.', 'I felt in control of what the assistant did with my booking and data.'];
@@ -277,9 +303,9 @@ function renderLogger(sel) {
   const ps = $('#lg-p'); ps.innerHTML = pOptions(sel || ps.value || D.participants[0]?.id);
   $('#p-edit').innerHTML = pEdit(ps.value);
   const cond = $('#lg-c').value;
-  $('#task-cards').innerHTML = TASKS.filter(t => cond === 'final' || t.id !== 'T4').map(t => `
+  $('#task-cards').innerHTML = TASKS.filter(t => cond === 'final' || !t.finalOnly).map(t => `
     <div class="card task" data-task="${t.id}">
-      <div class="head"><div><strong>${t.id} · ${t.name}</strong> <span class="pill">expected ${t.expected}s</span>${t.id === 'T4' ? ' <span class="pill ai">AI</span>' : ''}<p style="margin:4px 0 0">"${t.text}"</p></div>
+      <div class="head"><div><strong>${t.id} · ${t.name}</strong> <span class="pill">expected ${t.expected}s</span>${t.ai ? ' <span class="pill ai">AI</span>' : ''}<p style="margin:4px 0 0">"${t.text}"</p></div>
         <div class="row"><span class="timer" id="tm-${t.id}" aria-live="off">0.0</span>
         <button class="b p" data-start="${t.id}">Start</button><button class="b" data-stop="${t.id}">Stop</button><button class="b small" data-reset="${t.id}">Reset</button></div></div>
       <div class="row" style="margin-top:10px">
@@ -349,9 +375,10 @@ function metrics(cond, task) {
   const sus = D.sus.filter(s => s.cond === cond).map(s => susScore(s.a));
   return { n: core.length, tcr: core.length ? done.length / core.length * 100 : null, tot: mean(done.map(a => a.seconds)), totSd: sd(done.map(a => a.seconds)), err: core.length ? mean(core.map(a => a.errors)) : null, sus: mean(sus), susSd: sd(sus), susN: sus.length, ease: mean(core.filter(a => a.ease).map(a => a.ease)) };
 }
-// Core comparison uses T1–T3 only (the tasks both versions share).
+// Core comparison uses T1–T3 only (the tasks both versions share); T4 and T5 run on the Final only.
+const isFinalOnly = id => !!TASKS.find(t => t.id === id)?.finalOnly;
 function coreMetrics(cond) {
-  const at = D.attempts.filter(a => a.cond === cond && a.task !== 'T4'); const done = at.filter(a => a.outcome !== 'fail');
+  const at = D.attempts.filter(a => a.cond === cond && !isFinalOnly(a.task)); const done = at.filter(a => a.outcome !== 'fail');
   const sus = D.sus.filter(s => s.cond === cond).map(s => susScore(s.a));
   return { n: at.length, tcr: at.length ? done.length / at.length * 100 : null, tot: mean(done.map(a => a.seconds)), err: at.length ? mean(at.map(a => a.errors)) : null, sus: mean(sus), susN: sus.length };
 }
@@ -373,7 +400,7 @@ function renderResults() {
     ${D.findings.filter(x => x.issue).length ? `<tr><td colspan="5"><strong>Changes made after testing:</strong> ${D.findings.filter(x => x.fix).map(x => esc(x.fix)).join(' · ') || '—'}</td></tr>` : ''}`;
   const cell = (cond, t) => { const r = metrics(cond, t.id); return r.n ? `${f1(r.tcr, '%')} · ${f1(r.tot, 's')} · ${f1(r.err)} err` : '—'; };
   $('#pertask').innerHTML = `<tr><th>Task</th><th class="num">Expected</th><th class="num">Midterm: TCR · ToT · errors</th><th class="num">Final: TCR · ToT · errors</th><th class="num">Final n</th><th class="num">Final ease (1–7)</th></tr>` +
-    TASKS.map(t => `<tr><td>${t.id} ${t.name}</td><td class="num">${t.expected}s</td><td class="num">${t.id === 'T4' ? 'n/a' : cell('midterm', t)}</td><td class="num">${cell('final', t)}</td><td class="num">${metrics('final', t.id).n}</td><td class="num">${f1(metrics('final', t.id).ease)}</td></tr>`).join('');
+    TASKS.map(t => `<tr><td>${t.id} ${t.name}</td><td class="num">${t.expected}s</td><td class="num">${t.finalOnly ? 'n/a' : cell('midterm', t)}</td><td class="num">${cell('final', t)}</td><td class="num">${metrics('final', t.id).n}</td><td class="num">${f1(metrics('final', t.id).ease)}</td></tr>`).join('');
   const pids = [...new Set(D.sus.map(s => s.pid))];
   $('#sustable').innerHTML = pids.length ? `<tr><th>Participant</th><th class="num">Midterm SUS</th><th class="num">Final SUS</th><th class="num">Change</th></tr>` + pids.map(p => { const a = D.sus.find(s => s.pid === p && s.cond === 'midterm'), b = D.sus.find(s => s.pid === p && s.cond === 'final'); const sa = a && susScore(a.a), sb = b && susScore(b.a); return `<tr><td>${p}</td><td class="num">${f1(sa)}</td><td class="num">${f1(sb)}</td><td class="num">${sa != null && sb != null ? (sb - sa >= 0 ? '+' : '−') + Math.abs(sb - sa).toFixed(1) : '—'}</td></tr>`; }).join('') +
     `<tr><th>Mean (SD)</th><th class="num">${f1(m.sus)} (${f1(metrics('midterm').susSd)})</th><th class="num">${f1(f.sus)} (${f1(metrics('final').susSd)})</th><th class="num">${delta(m.sus, f.sus, '', 'up')}</th></tr>` : '<tr><td class="muted">No SUS responses yet.</td></tr>';
@@ -402,14 +429,23 @@ $('#imp-json').onchange = async e => {
 $('#exp-csv').onclick = () => dl('task-attempts.csv', 'participant,version,task,seconds,errors,outcome,ease,notes\n' + D.attempts.map(a => [a.pid, a.cond, a.task, a.seconds, a.errors, a.outcome, a.ease ?? '', '"' + (a.notes || '').replace(/"/g, '""') + '"'].join(',')).join('\n'), 'text/csv');
 $('#exp-js').onclick = () => {
   const m = coreMetrics('midterm'), f = coreMetrics('final');
-  const r = { generated: new Date().toISOString(), participants: new Set(D.attempts.map(a => a.pid)).size, midterm: m, final: f, wcag: WCAG, perTask: TASKS.map(t => ({ id: t.id, name: t.name, expected: t.expected, midterm: t.id === 'T4' ? null : metrics('midterm', t.id), final: metrics('final', t.id) })), ai: AIQ.map((q, i) => ({ q, mean: mean(D.ai.map(x => x.a[i]).filter(Boolean)) })), findings: D.findings.filter(x => x.issue) };
+  const r = { generated: new Date().toISOString(), participants: new Set(D.attempts.map(a => a.pid)).size, midterm: m, final: f, wcag: WCAG, perTask: TASKS.map(t => ({ id: t.id, name: t.name, expected: t.expected, midterm: t.finalOnly ? null : metrics('midterm', t.id), final: metrics('final', t.id) })), ai: AIQ.map((q, i) => ({ q, mean: mean(D.ai.map(x => x.a[i]).filter(Boolean)) })), findings: D.findings.filter(x => x.issue) };
   dl('results.js', '/* Exported from the usability kit. Save as final/data/results.js */\nwindow.USABILITY_RESULTS = ' + JSON.stringify(r, null, 2) + ';\n', 'text/javascript');
 };
 $('#wipe').onclick = () => { if (confirm('Delete ALL participants, attempts and SUS data from this browser? Export a backup first.')) { D = blank(); save(); renderAll(); } };
 $('#print').onclick = () => { renderAll(); window.print(); };
 document.addEventListener('click', e => { const t = e.target.closest('[data-del-a]'); if (t) { if (confirm('Delete this attempt?')) { D.attempts.splice(+t.dataset.delA, 1); save(); renderAll(); } } });
 
-function renderAll() { renderLogger(); renderSUS(); renderResults(); renderData(); $('#p-date').textContent = new Date().toLocaleDateString('en-PH', { year: 'numeric', month: 'long', day: 'numeric' }); $('#p-team').textContent = 'Group: Ganon · Laurente · Sabarillo · Layson'; }
+function renderSheets() {
+  $('#sheet-tasks').innerHTML = `<tr><th>Version</th><th>Task</th><th class="num">Expected</th><th>Time (s)</th><th>Errors (tally)</th><th>Outcome</th><th>Ease 1–7</th><th style="width:30%">Notes</th></tr>` +
+    ['midterm', 'final'].flatMap(c => TASKS.filter(t => c === 'final' || !t.finalOnly).map(t => `<tr><td>${COND[c]}</td><td>${t.id} ${esc(t.name.replace(' (Final only)', ''))}</td><td class="num">${t.expected} s</td><td></td><td></td><td class="oc">☐ S&nbsp; ☐ H&nbsp; ☐ F</td><td></td><td></td></tr>`)).join('');
+  $('#sheet-sus').innerHTML = `<tr><th>Statement</th>${[1, 2, 3, 4, 5].map(n => `<th class="c">${n}</th>`).join('')}</tr>` +
+    [...SUSQ, ...AIQ.map(q => q + ' (Final only)')].map((q, i) => `<tr><td>${i < 10 ? i + 1 + '. ' : 'AI' + (i - 9) + '. '}${esc(q)}</td>${[1, 2, 3, 4, 5].map(n => `<td class="c">${n}</td>`).join('')}</tr>`).join('');
+  const np = new Set(D.attempts.map(a => a.pid)).size;
+  $('#p-status').innerHTML = np ? (np < 5 ? `<p class="status"><strong>Interim report:</strong> ${np} of at least 5 participants logged. Results below cover only the sessions recorded so far.</p>` : '')
+    : `<p class="status"><strong>Pre-session edition.</strong> No usability sessions have been run yet, so every result table below is intentionally empty. This edition contains the full protocol, tasks, metric definitions and blank log sheets. After the sessions, print this report again from the kit (Data → Print / Save report as PDF) to fill in the raw logs, metrics and Comparison Matrix.</p>`;
+}
+function renderAll() { renderSheets(); renderLogger(); renderSUS(); renderResults(); renderData(); $('#p-date').textContent = new Date().toLocaleDateString('en-PH', { year: 'numeric', month: 'long', day: 'numeric' }); $('#p-team').textContent = 'Group: Ganon · Laurente · Sabarillo · Layson'; }
 window.addEventListener('beforeprint', () => { renderResults(); renderData(); });
 renderAll();
 </script>

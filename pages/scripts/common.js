@@ -1544,23 +1544,67 @@
     sections.forEach((section) => panel.insertBefore(section, actions));
   }
 
+  // The one appointment lookup: a stored record matches only when both its code and its registered
+  // email match. Manual lookup, "View Group Details", the details pages and cancellation all use it.
+  function findAppointmentRecord(code, email) {
+    ensureBaselineAppointments();
+    const wantedCode = String(code || '').trim().toUpperCase();
+    const wantedEmail = String(email || '').trim().toLowerCase();
+    if (!wantedCode || !wantedEmail) return null;
+    return getAppointmentRecords().find((item) =>
+      item.code?.trim().toUpperCase() === wantedCode &&
+      (item.email || '').trim().toLowerCase() === wantedEmail
+    ) || null;
+  }
+
+  // Remember the verified appointment for this tab's details and cancellation pages.
+  function selectAppointment(record) {
+    storeValue('lookup', 'appointment-code', record.code.trim().toUpperCase());
+    storeValue('lookup', 'email', (record.email || '').trim().toLowerCase());
+    storeValue('lookup', 'record', record);
+  }
+
+  function clearAppointmentSelection() {
+    storeValue('lookup', 'record', null);
+    storeValue('lookup', 'appointment-code', null);
+    storeValue('lookup', 'email', null);
+  }
+
+  // Re-verify the selected appointment against the stored records each time a details or cancel
+  // page opens (including after a refresh), and refresh the saved copy. Returns null when the
+  // selection is missing or no longer exists, for example after it was cancelled.
+  function resolveSelectedAppointment() {
+    const code = getStoredValue('lookup', 'appointment-code');
+    const email = getStoredValue('lookup', 'email');
+    if (!code && !email) return { record: null, hadSelection: false };
+    const record = findAppointmentRecord(code, email);
+    storeValue('lookup', 'record', record);
+    return { record, hadSelection: true };
+  }
+
+  // Details and cancel pages exist per booking type. Return the matching page for a record, or
+  // null when the current page already matches (so a group record never opens an individual page).
+  function appointmentPageFor(record, kind) {
+    const page = getPageName();
+    const isGroupPage = ['group-appointment-details.html', 'cancel-group.html'].includes(page);
+    if ((record.mode === 'group') === isGroupPage) return null;
+    const target = kind === 'cancel'
+      ? (record.mode === 'group' ? '../group/cancel-group.html' : '../other/cancel-appointment.html')
+      : (record.mode === 'group' ? '../group/group-appointment-details.html' : '../other/appointment-details.html');
+    return new URL(target, location.href).href;
+  }
+
   // Match the entered code and registered email against local records, then open the matching details page or display an error.
   function lookupAppointment() {
-    ensureBaselineAppointments();
-    const code = document.querySelector('#appointment-code').value.trim().toUpperCase();
-    const email = document.querySelector('#lookup-email').value.trim().toLowerCase();
-    const record = getAppointmentRecords().find((item) =>
-      item.code?.trim().toUpperCase() === code &&
-      (item.email || '').trim().toLowerCase() === email
-    );
+    const code = document.querySelector('#appointment-code').value;
+    const email = document.querySelector('#lookup-email').value;
+    const record = findAppointmentRecord(code, email);
 
     if (!record) {
       showLookupAlert('We could not find an appointment matching that code and registered email. Check both details and try again.');
       return;
     }
-    storeValue('lookup', 'appointment-code', code);
-    storeValue('lookup', 'email', email);
-    storeValue('lookup', 'record', record);
+    selectAppointment(record);
     window.location.href = record.url;
   }
 
@@ -1568,10 +1612,10 @@
   function cancelSelectedAppointment() {
     const status = document.querySelector('#cancellation-status');
     const button = document.querySelector('#cancel-appointment-confirm');
-    const record = getStoredValue('lookup', 'record');
-    const code = record?.code || getStoredValue('lookup', 'appointment-code');
+    const { record } = resolveSelectedAppointment();
+    const code = record?.code;
     if (!code) {
-      status.textContent = 'We could not identify the selected appointment. Look it up again before cancelling.';
+      status.textContent = 'We could not find the selected appointment. It may already have been cancelled. Look it up again from View Appointment.';
       status.hidden = false;
       status.setAttribute('role', 'alert');
       return;
@@ -1600,8 +1644,7 @@
       if (!Array.isArray(savedRecords) || savedRecords.some((item) => item.code === code)) throw new Error('The appointment could not be removed from storage.');
 
       // Clear the lookup selection and show the success state only after verifying removal.
-      storeValue('lookup', 'record', null);
-      storeValue('lookup', 'appointment-code', null);
+      clearAppointmentSelection();
       document.querySelector('#dialog-title').textContent = 'Cancellation confirmed';
       status.className = 'note';
       status.textContent = `Appointment ${code} was successfully cancelled.`;
@@ -1632,12 +1675,37 @@
     }
   }
 
+  // Shown on a details or cancel page when the remembered appointment no longer exists.
+  function showMissingAppointmentNotice() {
+    const panel = document.querySelector('main .panel') || document.querySelector('main');
+    if (!panel || panel.querySelector('.appointment-missing-note')) return;
+    const note = document.createElement('p');
+    note.className = 'note field-error appointment-missing-note';
+    note.setAttribute('role', 'alert');
+    note.append('We could not find this appointment. It may have been cancelled. ');
+    const link = document.createElement('a');
+    link.href = new URL('../other/view-appointment.html', location.href).href;
+    link.textContent = 'Look it up again';
+    note.append(link, '.');
+    panel.prepend(note);
+  }
+
   // Overlay lookup values on the matching individual or group record template.
   function updateAppointmentDetails() {
     if (getPageName() !== 'appointment-details.html' && getPageName() !== 'group-appointment-details.html') return;
-    const code = getStoredValue('lookup', 'appointment-code');
-    const email = getStoredValue('lookup', 'email');
-    const record = getStoredValue('lookup', 'record');
+    const { record, hadSelection } = resolveSelectedAppointment();
+    if (record) {
+      const correctPage = appointmentPageFor(record, 'details');
+      if (correctPage) {
+        location.replace(correctPage);
+        return;
+      }
+    } else if (hadSelection) {
+      showMissingAppointmentNotice();
+      return;
+    }
+    const code = record?.code || null;
+    const email = record?.email || null;
     document.querySelectorAll('dt').forEach((term) => {
       const label = normalizeLabel(term.textContent);
       const detail = term.nextElementSibling;
@@ -1694,6 +1762,7 @@
     ensureBaselineAppointments();
     initializeCopyCode();
     initializeViewNewAppointment();
+    initializeViewNewDetails();
     const code = getStoredValue('payment', 'appointment-code');
     if (!code) return;
     const codeElement = document.querySelector('.code');
@@ -1720,6 +1789,26 @@
       } catch {
         // Without storage the link still opens View Appointment; the user can type the details.
       }
+    });
+  }
+
+  // "View Group Details" opens the appointment just booked. It selects that record through the same
+  // code + registered email lookup as View Appointment, so the details and cancel pages get the
+  // same complete record. Without a stored record it falls back to the View Appointment form.
+  function initializeViewNewDetails() {
+    document.querySelectorAll('.actions a[href$="appointment-details.html"]').forEach((link) => {
+      link.addEventListener('click', (event) => {
+        const code = document.querySelector('.code')?.textContent.trim().toUpperCase();
+        const stored = code && getAppointmentRecords().find((item) => item.code?.trim().toUpperCase() === code);
+        const record = stored && findAppointmentRecord(code, stored.email);
+        event.preventDefault();
+        if (!record) {
+          document.querySelector('#view-new-appointment')?.click();
+          return;
+        }
+        selectAppointment(record);
+        window.location.href = new URL(record.url, new URL('../other/', location.href)).href;
+      });
     });
   }
 
@@ -2092,12 +2181,69 @@
     });
   }
 
+  // Show the birth month as a grid of all twelve months instead of a native dropdown, whose list
+  // the browser draws and can run off small screens. The <select> stays in the form (visually
+  // hidden) so saving, restoring and validation keep working; the grid only sets its value.
+  function buildMonthGrid(disclosure) {
+    const select = disclosure.querySelector('select[id$="dob-month"]');
+    const label = select?.closest('label');
+    if (!select || !label) return;
+    label.querySelector('.dob-month-grid')?.remove();
+    label.classList.add('dob-month-field');
+    select.classList.add('dob-native');
+    select.tabIndex = -1;
+    select.setAttribute('aria-hidden', 'true');
+
+    const grid = document.createElement('div');
+    grid.className = 'dob-month-grid';
+    grid.setAttribute('role', 'group');
+    grid.setAttribute('aria-label', 'Month');
+    const buttons = [...select.options].filter((option) => option.value && !option.disabled).map((option) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'dob-month';
+      button.dataset.value = option.value;
+      button.textContent = option.value.slice(0, 3);
+      button.setAttribute('aria-label', option.value);
+      button.addEventListener('click', (event) => {
+        event.preventDefault();
+        select.value = option.value;
+        select.dispatchEvent(new Event('input', { bubbles: true }));
+        select.dispatchEvent(new Event('change', { bubbles: true }));
+        sync();
+      });
+      grid.append(button);
+      return button;
+    });
+    const sync = () => {
+      buttons.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.value === select.value)));
+      grid.classList.toggle('is-invalid', select.getAttribute('aria-invalid') === 'true');
+    };
+    // Arrow keys move through the grid in reading order; Up/Down jump a row of four.
+    grid.addEventListener('keydown', (event) => {
+      const index = buttons.indexOf(document.activeElement);
+      if (index < 0) return;
+      const step = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 4, ArrowUp: -4 }[event.key];
+      if (!step) return;
+      event.preventDefault();
+      buttons[Math.min(buttons.length - 1, Math.max(0, index + step))].focus();
+    });
+    // Anything that focuses the hidden select (a reminder, the assistant) lands on the grid instead.
+    select.addEventListener('focus', () => (buttons.find((button) => button.dataset.value === select.value) || buttons[0])?.focus());
+    select.addEventListener('change', sync);
+    disclosure.addEventListener('toggle', sync);
+    new MutationObserver(sync).observe(select, { attributes: true, attributeFilter: ['aria-invalid'] });
+    label.append(grid);
+    sync();
+  }
+
   // Add confirmation and change handlers to each birthdate disclosure once, then display any restored date.
   function initializeBirthdates() {
     document.querySelectorAll('details.dob').forEach((disclosure) => {
       if (disclosure.querySelector('.dob-confirm')) return;
       const content = disclosure.querySelector('.dob-content');
       if (!content) return;
+      buildMonthGrid(disclosure);
       // Add the action that verifies and confirms all three date components.
       const button = document.createElement('button');
       button.type = 'button';
@@ -2571,9 +2717,35 @@
     // Connect the cancellation screen to the code selected during lookup.
     const cancelButton = document.querySelector('#cancel-appointment-confirm');
     if (cancelButton) {
-      const selectedCode = getStoredValue('lookup', 'record')?.code || getStoredValue('lookup', 'appointment-code');
+      const { record } = resolveSelectedAppointment();
+      const correctPage = record && appointmentPageFor(record, 'cancel');
+      if (correctPage) {
+        location.replace(correctPage);
+        return;
+      }
       const codeElement = document.querySelector('#cancel-appointment-code');
-      if (selectedCode && codeElement) codeElement.textContent = selectedCode;
+      if (record) {
+        if (codeElement) {
+          const people = record.mode === 'group' ? ` · ${Number(record.applicants) || 2} applicants` : '';
+          codeElement.textContent = `${record.code}${people}`;
+        }
+      } else {
+        // Nothing verified to cancel: say so instead of leaving "Loading appointment…" on screen.
+        if (codeElement) codeElement.textContent = 'No appointment selected';
+        const status = document.querySelector('#cancellation-status');
+        if (status) {
+          status.className = 'note field-error';
+          status.textContent = 'We could not find the selected appointment. It may already have been cancelled. Look it up again from View Appointment.';
+          status.hidden = false;
+          status.setAttribute('role', 'alert');
+        }
+        cancelButton.disabled = true;
+        const keepLink = document.querySelector('#keep-appointment');
+        if (keepLink) {
+          keepLink.href = new URL('../other/view-appointment.html', location.href).href;
+          keepLink.textContent = 'Go to View Appointment';
+        }
+      }
       cancelButton.addEventListener('click', cancelSelectedAppointment);
     }
 

@@ -49,6 +49,7 @@
   .tile { background: var(--soft); border-radius: 16px; padding: 16px 18px; flex: 1; }
   .tile .v { font-size: 38px; font-weight: 800; color: var(--navy); line-height: 1.1; } .tile .l { font-size: 14px; color: var(--muted); }
   .pending { font-size: 13px; color: var(--warn); background: #fff1e6; border-radius: 8px; padding: 6px 10px; display: inline-block; }
+  body { counter-reset: pg; } .slide { counter-increment: pg; } .pg::before { content: counter(pg); }
   .gest td:first-child { font-weight: 700; width: 170px; }
 </style>
 </head>
@@ -70,7 +71,7 @@
     </div>
     <div class="phone h500"><img src="../screenshots/03-home.png" alt="Home screen"></div>
   </div>
-  <div class="foot"><span>ISAT U · College of Information and Communications Technology</span><span>1</span></div>
+  <div class="foot"><span>ISAT U · College of Information and Communications Technology</span><span class="pg"></span></div>
 </section>
 
 <!-- 2 ROLES -->
@@ -83,7 +84,7 @@
     <div class="card col" style="flex:1"><span class="num ai">3</span><h2>Kirk Axl Dend Sabarillo<br><span style="font-weight:500;color:var(--muted);font-size:15px">Emerging HCI &amp; Interaction Designer</span></h2><p>Assistant, voice and predictive-card flows; agentic autofill; ethical framework and the Impact Brief.</p><p><strong>Focus:</strong> transparent, controllable AI.</p></div>
     <div class="card col" style="flex:1"><span class="num">4</span><h2>Gilmar Layson<br><span style="font-weight:500;color:var(--muted);font-size:15px">Usability &amp; Accessibility QA Analyst</span></h2><p>Test protocol and script, TCR / ToT / error / SUS logging, WCAG 2.2 AA contrast and target audits.</p><p><strong>Focus:</strong> measured Midterm → Final change.</p></div>
   </div>
-  <div class="foot"><span>Final Defense · DFA Passport Mobile</span><span>2</span></div>
+  <div class="foot"><span>Final Defense · DFA Passport Mobile</span><span class="pg"></span></div>
 </section>
 
 <!-- 3 AGENDA -->
@@ -93,11 +94,11 @@
   <div class="col grow" style="gap:12px;max-width:900px">
     <div class="row" style="align-items:center"><span class="num">1</span><div class="grow"><h2 style="margin:0">Title &amp; team introductions</h2></div><p>2 min</p></div>
     <div class="row" style="align-items:center"><span class="num">2</span><div class="grow"><h2 style="margin:0">Midterm recap &amp; architectural evolution</h2><p>From 34 static web screens to a 4-tab mobile app</p></div><p>3 min</p></div>
-    <div class="row" style="align-items:center"><span class="num">3</span><div class="grow"><h2 style="margin:0">Live interactive prototype demonstration</h2><p>Three end-to-end flows, gestures, micro-interactions, Material 3 navigation</p></div><p>6 min</p></div>
-    <div class="row" style="align-items:center"><span class="num ai">4</span><div class="grow"><h2 style="margin:0">Emerging HCI showcase — Track A: AI in UX</h2><p>Assistant, voice, predictive card, agentic autofill + the Ethics Brief</p></div><p>5 min</p></div>
+    <div class="row" style="align-items:center"><span class="num">3</span><div class="grow"><h2 style="margin:0">Live interactive prototype demonstration</h2><p>Three end-to-end flows, gestures, Material 3 — and the booking website on a phone</p></div><p>6 min</p></div>
+    <div class="row" style="align-items:center"><span class="num ai">4</span><div class="grow"><h2 style="margin:0">Emerging HCI showcase — Track A: AI in UX</h2><p>Assistant, voice, predictive card, agentic tasks you confirm + the Ethics Brief</p></div><p>5 min</p></div>
     <div class="row" style="align-items:center"><span class="num">5</span><div class="grow"><h2 style="margin:0">Usability metrics &amp; empirical iteration</h2><p>TCR, time-on-task, errors, SUS, WCAG — Midterm vs Final</p></div><p>4 min</p></div>
   </div>
-  <div class="foot"><span>Final Defense · DFA Passport Mobile</span><span>3</span></div>
+  <div class="foot"><span>Final Defense · DFA Passport Mobile</span><span class="pg"></span></div>
 </section>
 
 <!-- 4 MIDTERM RECAP -->
@@ -122,7 +123,7 @@
       <div><div class="phone h440"><img src="../../.qa/book-appointment-390-final.png" alt="Midterm booking at 390px" style="height:440px;object-fit:cover;object-position:top"></div><div class="cap">Midterm booking step</div></div>
     </div>
   </div>
-  <div class="foot"><span>Final Defense · DFA Passport Mobile</span><span>4</span></div>
+  <div class="foot"><span>Final Defense · DFA Passport Mobile</span><span class="pg"></span></div>
 </section>
 
 <!-- 5 EVOLUTION -->
@@ -153,7 +154,7 @@
       <p style="font-size:15px"><strong>8-pt grid</strong> kept (8 / 16 / 24 / 32 / 48), 4-pt half-step for icon gaps. Type moved to the Material 3 scale on Roboto. Each colour has a light and a dark role pair.</p>
     </div>
   </div>
-  <div class="foot"><span>Final Defense · DFA Passport Mobile</span><span>5</span></div>
+  <div class="foot"><span>Final Defense · DFA Passport Mobile</span><span class="pg"></span></div>
 </section>
 
 <!-- 6 PLATFORM -->
@@ -175,7 +176,7 @@
       <div class="cap" style="color:var(--ok);max-width:231px">Green = natural thumb zone: Continue, FAB and tabs live here</div>
     </div>
   </div>
-  <div class="foot"><span>Final Defense · DFA Passport Mobile</span><span>6</span></div>
+  <div class="foot"><span>Final Defense · DFA Passport Mobile</span><span class="pg"></span></div>
 </section>
 
 <!-- 7 SCREENS -->
@@ -191,7 +192,7 @@
     <div><div class="phone" style="width:184px"><img src="../screenshots/30-notifs.png" alt=""></div><div class="cap">Notifications</div></div>
   </div>
   <p style="font-size:14px;margin-top:10px">Also: Appointments list · Appointment details (QR check-in) · Requirements checklist · Confirmation · 6 bottom sheets · 4 dialogs · empty, loading, error and success states.</p>
-  <div class="foot"><span>Final Defense · DFA Passport Mobile</span><span>7</span></div>
+  <div class="foot"><span>Final Defense · DFA Passport Mobile</span><span class="pg"></span></div>
 </section>
 
 <!-- 8 FLOW 1 -->
@@ -205,7 +206,7 @@
     <div><div class="phone h330"><img src="../screenshots/12-payment-sheet.png" alt=""></div><div class="cap">4 Review &amp; pay<br><span style="font-weight:400">payment bottom sheet</span></div></div><span class="arrow">›</span>
     <div><div class="phone h330"><img src="../screenshots/14-done.png" alt=""></div><div class="cap">Confirmed<br><span style="font-weight:400">ref code · reminder</span></div></div>
   </div>
-  <div class="foot"><span>Final Defense · DFA Passport Mobile</span><span>8</span></div>
+  <div class="foot"><span>Final Defense · DFA Passport Mobile</span><span class="pg"></span></div>
 </section>
 
 <!-- 9 FLOWS 2+3 -->
@@ -230,7 +231,7 @@
       </div>
     </div>
   </div>
-  <div class="foot"><span>Final Defense · DFA Passport Mobile</span><span>9</span></div>
+  <div class="foot"><span>Final Defense · DFA Passport Mobile</span><span class="pg"></span></div>
 </section>
 
 <!-- 10 GESTURES -->
@@ -253,10 +254,31 @@
       <div><div class="phone h330"><img src="../screenshots/17-longpress-menu.png" alt=""></div><div class="cap">Long-press menu</div></div>
     </div>
   </div>
-  <div class="foot"><span>Final Defense · DFA Passport Mobile</span><span>10</span></div>
+  <div class="foot"><span>Final Defense · DFA Passport Mobile</span><span class="pg"></span></div>
 </section>
 
-<!-- 11 LIVE DEMO -->
+<!-- 11 WEBSITE MOBILE LAYER -->
+<section class="slide">
+  <div class="kicker">Part 3 · The booking website, on a phone</div>
+  <h1>The full booking website got the same mobile treatment</h1>
+  <div class="row grow" style="gap:26px">
+    <div class="col" style="flex:1;gap:10px">
+      <p style="font-size:15.5px"><strong>Material 3 layer over all 34 pages:</strong> top app bar, navigation bar, drawer, bottom sheets and a dark theme — on the real multi-step and group booking flows.</p>
+      <p style="font-size:15.5px"><strong>Month grid:</strong> the date-of-birth month list ran off the screen; all 12 months now show at once (4 × 3, 44 px targets).</p>
+      <p style="font-size:15.5px"><strong>Ask before leaving:</strong> Requirements and Advisories open the DFA site only after <em>Continue</em>; Cancel keeps your place.</p>
+      <p style="font-size:15.5px"><strong>Group cancel fixed:</strong> "View Group Details" and the code + email lookup now use one lookup, so the cancel dialog shows the right booking and its applicant count.</p>
+    </div>
+    <div class="row" style="flex:1.75;gap:12px;align-items:flex-start">
+      <div><div class="phone" style="width:150px"><img src="../screenshots/40-web-home.png" alt=""></div><div class="cap">Navigation bar</div></div>
+      <div><div class="phone" style="width:150px"><img src="../screenshots/44-web-month-grid.png" alt=""></div><div class="cap">Month grid</div></div>
+      <div><div class="phone" style="width:150px"><img src="../screenshots/45-web-leave-confirm.png" alt=""></div><div class="cap">Leave confirmation</div></div>
+      <div><div class="phone" style="width:150px"><img src="../screenshots/46-web-cancel-group.png" alt=""></div><div class="cap">Group cancel</div></div>
+    </div>
+  </div>
+  <div class="foot"><span>Final Defense · DFA Passport Mobile</span><span class="pg"></span></div>
+</section>
+
+<!-- LIVE DEMO -->
 <section class="slide dark">
   <div class="kicker">Part 3 · Live demonstration</div>
   <h1 style="font-size:48px">Live prototype walkthrough</h1>
@@ -266,11 +288,12 @@
       <div class="row" style="gap:14px;align-items:center"><span class="num" style="background:#fff;color:var(--navy)">2</span><p style="font-size:20px">Appointments → <strong>swipe</strong> Jose's card → cancel → <strong>Undo</strong>; then <strong>long-press</strong></p></div>
       <div class="row" style="gap:14px;align-items:center"><span class="num" style="background:#fff;color:var(--navy)">3</span><p style="font-size:20px">Assistant → <strong>voice</strong> question → "Why this answer?" → save checklist</p></div>
       <div class="row" style="gap:14px;align-items:center"><span class="num" style="background:#fff;color:var(--navy)">4</span><p style="font-size:20px">Profile → <strong>dark theme</strong>, text size, AI switches</p></div>
+      <div class="row" style="gap:14px;align-items:center"><span class="num" style="background:#fff;color:var(--ai)">5</span><p style="font-size:20px">Website on a phone → assistant → "earliest date" → <strong>Confirm</strong> → "Applied" pop-up → Show</p></div>
       <p style="font-size:15px;margin-top:12px">Figma prototype: <strong id="figma-url">[paste public Figma prototype link]</strong> · Coded prototype: <strong>final/prototype/index.html</strong></p>
     </div>
     <div class="phone h500"><img src="../screenshots/33-home-dark.png" alt=""></div>
   </div>
-  <div class="foot"><span>Final Defense · DFA Passport Mobile</span><span>11</span></div>
+  <div class="foot"><span>Final Defense · DFA Passport Mobile</span><span class="pg"></span></div>
 </section>
 
 <!-- 12 AI FEATURES -->
@@ -283,7 +306,27 @@
     <div class="col" style="flex:1;align-items:center"><div class="phone h330"><img src="../screenshots/09-autofill-sheet.png" alt=""></div><h2 style="margin-top:8px">Agentic autofill</h2><p style="font-size:14px;text-align:center">Copies only ticked profile fields; marked "please check"</p></div>
     <div class="col" style="flex:1;align-items:center"><div class="phone h330"><img src="../screenshots/25-agentic.png" alt=""></div><h2 style="margin-top:8px">Slot proposal</h2><p style="font-size:14px;text-align:center">"Proposed action" — nothing booked until you confirm</p></div>
   </div>
-  <div class="foot"><span>Final Defense · DFA Passport Mobile</span><span>12</span></div>
+  <div class="foot"><span>Final Defense · DFA Passport Mobile</span><span class="pg"></span></div>
+</section>
+
+<!-- AI ON THE WEBSITE -->
+<section class="slide">
+  <div class="kicker">Part 4 · Track A on the booking website</div>
+  <h1>On the website, the assistant proposes — you confirm</h1>
+  <div class="row grow" style="gap:24px">
+    <div class="row" style="flex:1.45;gap:12px;align-items:flex-start">
+      <div><div class="phone" style="width:176px"><img src="../screenshots/41-web-ai-proposal.png" alt=""></div><div class="cap">1 Task card waits</div></div>
+      <div><div class="phone" style="width:176px"><img src="../screenshots/42-web-ai-applied.png" alt=""></div><div class="cap">2 Applied + pop-up</div></div>
+      <div><div class="phone" style="width:176px"><img src="../screenshots/43-web-missing-fields.png" alt=""></div><div class="cap">Missing fields</div></div>
+    </div>
+    <div class="col" style="flex:1;gap:10px">
+      <div class="card"><h2><span class="badge">AI</span> Agentic task card</h2><p>Lists every step before it runs: "Nothing changes until you confirm." Pending steps are small dots, not checkboxes; done steps get a centred check.</p></div>
+      <div class="card"><h2>"Applied" pop-up</h2><p>Says what was filled and where. <strong>Show</strong> jumps to the field, <strong>Dismiss</strong> closes it; it hides itself after 6 s and works while the chat is open.</p></div>
+      <div class="card"><h2>Missing required fields</h2><p>Names each empty field (e.g. "Applicant 1: Date of birth · Month"); tap one to jump to it.</p></div>
+      <p style="font-size:14px">It never pays, agrees to terms or cancels for you. Runs on the device; tested as <strong>T5</strong>.</p>
+    </div>
+  </div>
+  <div class="foot"><span>Final Defense · DFA Passport Mobile</span><span class="pg"></span></div>
 </section>
 
 <!-- 13 ETHICS -->
@@ -302,7 +345,7 @@
       <div><div class="phone h380"><img src="../screenshots/27-privacy.png" alt=""></div><div class="cap">Privacy sheet</div></div>
     </div>
   </div>
-  <div class="foot"><span>Final Defense · DFA Passport Mobile</span><span>13</span></div>
+  <div class="foot"><span>Final Defense · DFA Passport Mobile</span><span class="pg"></span></div>
 </section>
 
 <!-- 14 ARCHITECTURE -->
@@ -318,7 +361,7 @@
       <p style="font-size:15px"><strong>Cognitive load:</strong> lists ≤ 7 items, one primary action per answer, one suggestion at a time.</p>
     </div>
   </div>
-  <div class="foot"><span>Final Defense · DFA Passport Mobile</span><span>14</span></div>
+  <div class="foot"><span>Final Defense · DFA Passport Mobile</span><span class="pg"></span></div>
 </section>
 
 <!-- 15 METHOD -->
@@ -327,7 +370,7 @@
   <h1>Protocol: same tasks, both versions, real phones</h1>
   <div class="row grow" style="gap:28px">
     <div class="col" style="flex:1;gap:12px">
-      <div class="card"><h2>Design</h2><p>Moderated, within-subjects, counterbalanced (odd: Midterm first). Mobile browser on participants' phones; think-aloud; ≈25 min.</p></div>
+      <div class="card"><h2>Design</h2><p>Moderated, within-subjects, counterbalanced (odd: Midterm first). Mobile browser on participants' phones; think-aloud; ≈30 min. Baseline = Midterm build (commit 30bae80).</p></div>
       <div class="card"><h2>Participants</h2><p id="m-participants">Adults 18+ planning a passport application; first-time and renewal; ≥ 1 aged 40+.</p></div>
       <div class="card"><h2>Targets</h2><p>TCR ≥ 90 % · ToT ≤ expected · ≤ 1 error/task · SUS &gt; 78.0 · 0 WCAG violations</p></div>
     </div>
@@ -337,9 +380,10 @@
       <tr><td><strong>T2</strong></td><td>Cancel Jose's December 9 appointment</td><td class="n">45 s</td></tr>
       <tr><td><strong>T3</strong></td><td>Find renewal documents and keep the list</td><td class="n">60 s</td></tr>
       <tr><td><strong>T4</strong> <span class="badge">AI</span></td><td>Ask for the earliest DFA Cebu slot, open the proposal, turn off chat history (Final only)</td><td class="n">75 s</td></tr>
+      <tr><td><strong>T5</strong> <span class="badge">AI</span></td><td>On the booking website, have the assistant pick the earliest date and check it was filled (Final only)</td><td class="n">60 s</td></tr>
     </table>
   </div>
-  <div class="foot"><span>Final Defense · DFA Passport Mobile</span><span>15</span></div>
+  <div class="foot"><span>Final Defense · DFA Passport Mobile</span><span class="pg"></span></div>
 </section>
 
 <!-- 16 RESULTS -->
@@ -349,7 +393,7 @@
   <div id="res-pending"></div>
   <div class="row" style="gap:14px;margin-bottom:14px" id="tiles"></div>
   <table id="matrix"></table>
-  <div class="foot"><span>Final Defense · DFA Passport Mobile</span><span>16</span></div>
+  <div class="foot"><span>Final Defense · DFA Passport Mobile</span><span class="pg"></span></div>
 </section>
 
 <!-- 17 ITERATION -->
@@ -360,10 +404,10 @@
     <div class="col" style="flex:1.4" id="findings"></div>
     <div class="col" style="flex:1;gap:12px">
       <div class="card"><h2>Pre-test audit fixes</h2><p>Automated WCAG scan of 42 app states: raised 5 control types from 40 → 48 px (segmented buttons, chat feedback, AI notice link, snackbar action, inline Terms link) → <strong>0</strong> targets under 44 px; <strong>0</strong> contrast failures in both themes.</p></div>
-      <div class="card"><h2>Next steps</h2><ul style="font-size:15px"><li>Group booking with per-applicant details</li><li>Filipino-language assistant answers</li><li>Production AI: grounded LLM + fairness evaluation, Data Privacy Act assessment</li></ul></div>
+      <div class="card"><h2>Next steps</h2><ul style="font-size:15px"><li>Bring group booking from the website into the mobile app</li><li>Filipino-language assistant answers</li><li>Production AI: grounded LLM + fairness evaluation, Data Privacy Act assessment</li></ul></div>
     </div>
   </div>
-  <div class="foot"><span>Final Defense · DFA Passport Mobile</span><span>17</span></div>
+  <div class="foot"><span>Final Defense · DFA Passport Mobile</span><span class="pg"></span></div>
 </section>
 
 <!-- 18 THANK YOU -->
@@ -381,7 +425,7 @@
     </div>
     <div class="phone h500"><img src="../screenshots/34-assistant-dark.png" alt=""></div>
   </div>
-  <div class="foot"><span>Ganon · Laurente · Sabarillo · Layson</span><span>18</span></div>
+  <div class="foot"><span>Ganon · Laurente · Sabarillo · Layson</span><span class="pg"></span></div>
 </section>
 
 <script src="../data/figma-link.js"></script>

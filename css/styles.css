@@ -998,3 +998,13 @@
   font-size: 13px;
   line-height: 20px;
 }
+
+/* Birth month grid: all twelve months visible at once, replacing the native month dropdown. */
+.dob-grid > .dob-month-field{grid-column:1/-1;display:block}
+.dob-month-field > .dob-month-grid{margin-top:6px}
+.dob-native{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0!important;opacity:0;pointer-events:none}
+.dob-month-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.dob-month{min-height:44px;padding:0 4px;border:1px solid var(--line);border-radius:8px;background:white;color:var(--heading);font-size:15px;font-weight:500;line-height:20px}
+.dob-month:hover{border-color:var(--blue);background:var(--soft)}
+.dob-month[aria-pressed="true"]{border-color:var(--blue);background:var(--blue);color:white;font-weight:600}
+.dob-month-grid.is-invalid .dob-month:not([aria-pressed="true"]){border-color:#b3261e}

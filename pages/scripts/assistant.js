@@ -644,6 +644,7 @@
         title: 'Fill in the appointment look-up form',
         impact: 'This fills the form fields only. You still tick the confirmation box and press View yourself.',
         steps,
+        done: { message: 'Applied: the look-up form fields are filled in. Tick the confirmation box and press View when you are ready.', target: () => document.querySelector('#appointment-code') || document.querySelector('#lookup-email') },
       });
       return { text: 'I can fill in the look-up form for you:', blocks: [{ type: 'task', task }], why: 'You gave an appointment code or email while on the look-up screen.' };
     }
@@ -727,6 +728,7 @@
         } },
       ].filter(Boolean),
       undo: null,
+      done: { message: `Applied: ${day.label}${firstTime ? `, ${firstTime}` : ''} is now set in the appointment date and time fields.`, target: () => document.querySelector('#appointment-time') || document.querySelector('.calendar-picker > summary') },
     });
     const response = {
       text: 'Here is what I will do. Nothing changes until you confirm:',
@@ -784,6 +786,7 @@
       impact: 'Each new applicant gets an empty card that you fill in on Steps 2 and 3. You can undo this from the Tasks tab.',
       steps: Array.from({ length: adding }, (_, index) => ({ label: `Add Applicant ${current + index + 1}`, run: add })),
       undo: { label: `Remove the ${adding} added applicant${adding === 1 ? '' : 's'}`, run: async () => { for (let i = 0; i < adding; i++) { remove(); await wait(200); } } },
+      done: { message: `Applied: ${adding === 1 ? `Applicant ${current + 1} was` : `${adding} applicants were`} added. ${adding === 1 ? 'Their card is' : 'Their cards are'} ready on this page to fill in.`, target: () => document.querySelector('#applicant-manager') },
     });
     return {
       text: entities.count > room ? `Only ${room} more can be added (maximum 5). Here is the plan:` : 'Here is the plan. Nothing changes until you confirm:',
@@ -803,6 +806,7 @@
       impact: `Any details already entered for Applicant ${count} in Steps 2 and 3 will be deleted. This cannot be undone.`,
       danger: true,
       steps: [{ label: `Remove Applicant ${count} (the page may ask you to confirm again)`, run: () => remove.click() }],
+      done: { message: `Applied: Applicant ${count} was removed from this booking.`, target: () => document.querySelector('#applicant-manager') },
     });
     return { text: 'Removing an applicant deletes their details. Please review:', blocks: [{ type: 'task', task }], why: 'Only the last applicant can be removed, matching the page’s own rule.' };
   }
@@ -827,7 +831,7 @@
     if (!target) {
       return { text: 'Where would you like to go? For example “go to step 2”, “go back” or “go home”.', chips: flow ? ['Go back', 'Go to step 1', 'Go home'] : ['Go home', 'Start booking'], why: 'I could not tell which screen you meant.' };
     }
-    const task = createTask({ title: `Open ${target.label}`, steps: [{ label: `Open ${target.label}`, run: () => { location.href = target.href; } }], autoConfirm: true });
+    const task = createTask({ title: `Open ${target.label}`, steps: [{ label: `Open ${target.label}`, run: () => { location.href = target.href; } }], autoConfirm: true, done: false });
     return { text: `Opening ${target.label}. Your answers on this screen are already saved in this tab.`, blocks: [{ type: 'task', task }], why: 'Moving between screens does not change your booking.' };
   }
 
@@ -862,6 +866,7 @@
       impact: 'This changes a display setting saved in this browser.',
       steps: [{ label: `Apply the ${target} theme`, run: () => window.dfaTheme.set(target) }],
       undo: { label: 'Restore the previous theme', run: () => window.dfaTheme.set(before) },
+      done: { message: `Applied: the ${target} theme is on.` },
     });
     return { text: 'Confirm to change the theme:', blocks: [{ type: 'task', task }], why: 'You asked to change how the app looks.' };
   }
@@ -877,6 +882,7 @@
         { label: 'Delete saved booking answers', run: () => draftKeys().forEach((key) => sessionStorage.removeItem(key)) },
         { label: 'Return to the booking start page', run: () => { if (flow) location.href = siteUrl('pages/homepage/book-appointment.html'); } },
       ],
+      done: { message: 'Applied: the booking draft in this tab was deleted.' },
     });
     return { text: 'Starting over deletes everything you entered. Please review:', blocks: [{ type: 'task', task }], why: 'You asked to clear or restart your booking.' };
   }
@@ -920,7 +926,7 @@
     })));
   }
 
-  function createTask({ title, steps, impact, undo = null, danger = false, autoConfirm = false }) {
+  function createTask({ title, steps, impact, undo = null, danger = false, autoConfirm = false, done = null }) {
     const task = {
       id: `t${Date.now().toString(36)}${taskSeq++}`,
       title,
@@ -931,6 +937,7 @@
       status: 'awaiting',
       steps: steps.map((step) => ({ ...step, status: 'pending' })),
       undo,
+      done,
     };
     tasks.push(task);
     persistTasks();
@@ -1019,6 +1026,78 @@
     refreshTask(task);
     setStatus('done', `Completed: ${task.title}`);
     updateContextCards();
+    if (task.done !== false) showAppliedToast(task.done?.message || `Applied: ${task.title}.`, task.done?.target);
+  }
+
+  // ---- "Applied" pop-up ----
+  // Tells the user a confirmed task has changed the page. It never blocks: it hides itself after a
+  // few seconds (paused while hovered or focused), and Dismiss or Esc closes it at once.
+  let toast = null;
+  let toastTimer = null;
+
+  function hideAppliedToast() {
+    window.clearTimeout(toastTimer);
+    if (!toast?.classList.contains('is-visible')) return;
+    toast.classList.remove('is-visible');
+    window.setTimeout(() => {
+      if (toast.classList.contains('is-visible')) return;
+      try { toast.hidePopover?.(); } catch { /* already hidden */ }
+      toast.hidden = true;
+    }, reducedMotion.matches ? 0 : 200);
+  }
+
+  function showToastPopover() {
+    try {
+      if (toast.matches(':popover-open')) toast.hidePopover();
+      toast.showPopover?.();
+    } catch { /* popovers unsupported: it still shows as a fixed element */ }
+  }
+
+  // An open modal dialog makes everything outside it inert, even a popover drawn above it. So while
+  // the assistant panel is open the pop-up lives inside the panel, and it moves back to the page
+  // when the panel closes. Moving it closes the popover, so a visible pop-up is shown again.
+  function placeAppliedToast(force = false) {
+    if (!toast) return;
+    const host = panel?.open ? panel : document.body;
+    if (toast.parentElement === host) return;
+    const visible = toast.classList.contains('is-visible') && !toast.hidden;
+    host.append(toast);
+    if (visible && !force) showToastPopover();
+  }
+
+  function startToastTimer() {
+    window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(hideAppliedToast, 6000);
+  }
+
+  function showAppliedToast(message, target) {
+    if (!toast) {
+      // A manual popover sits in the top layer, so it shows above the open assistant dialog too.
+      toast = el('div', { className: 'ai-toast', role: 'status', 'aria-live': 'polite', popover: 'manual', hidden: true });
+      toast.addEventListener('mouseenter', () => window.clearTimeout(toastTimer));
+      toast.addEventListener('mouseleave', startToastTimer);
+      toast.addEventListener('focusin', () => window.clearTimeout(toastTimer));
+      toast.addEventListener('focusout', (event) => { if (!toast.contains(event.relatedTarget)) startToastTimer(); });
+      toast.addEventListener('keydown', (event) => { if (event.key === 'Escape') { event.stopPropagation(); hideAppliedToast(); } });
+    }
+    placeAppliedToast(true);
+    const control = typeof target === 'function' ? target() : null;
+    toast.replaceChildren(
+      el('span', { className: 'ai-toast-icon', 'aria-hidden': 'true' }),
+      el('div', { className: 'ai-toast-body' }, [
+        el('span', { className: 'ai-badge', text: 'AI' }),
+        el('p', { text: message }),
+      ]),
+      el('div', { className: 'ai-toast-actions' }, [
+        control ? el('button', { type: 'button', className: 'ai-toast-btn', text: 'Show', onclick: () => { hideAppliedToast(); goToField(control); } }) : null,
+        el('button', { type: 'button', className: 'ai-toast-btn ai-toast-dismiss', 'aria-label': 'Dismiss notification', text: 'Dismiss', onclick: hideAppliedToast }),
+      ].filter(Boolean)),
+    );
+    toast.hidden = false;
+    showToastPopover();
+    void toast.offsetWidth;
+    toast.classList.add('is-visible');
+    startToastTimer();
   }
 
   function declineTask(task) {
@@ -1290,6 +1369,7 @@
       void panel.offsetWidth;
       panel.classList.add('is-open');
       document.documentElement.classList.add('m3-overlay-open');
+      placeAppliedToast();
     }
     if (tab) selectTab(tab);
     if (!tab || tab === 'chat') window.setTimeout(() => input.focus(), 50);
@@ -1301,6 +1381,7 @@
     document.documentElement.classList.remove('m3-overlay-open');
     window.setTimeout(() => {
       panel.close();
+      placeAppliedToast();
       returnFocus?.focus?.();
     }, reducedMotion.matches ? 0 : 250);
   }

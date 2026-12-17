@@ -1,0 +1,56 @@
+# Publishes the site to GitHub Pages for usability testing.
+#   /            current booking website (Material 3 mobile layer + assistant)  -> T5
+#   /final/prototype/  mobile app prototype                                      -> T1-T4 (Final)
+#   /midterm/    the Midterm submission, built from commit 30bae80                -> T1-T3 (baseline)
+# Every published page gets a "student prototype" banner and a noindex tag, because the
+# site uses DFA branding and must not be mistaken for the official service or show up in search.
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Assemble site
+        run: |
+          mkdir -p _site/midterm
+          git archive HEAD | tar -x -C _site
+          rm -rf _site/.github
+          git archive 30bae80 -- index.html css assets pages | tar -x -C _site/midterm
+          touch _site/.nojekyll
+
+      - name: Add student-prototype banner and noindex
+        run: |
+          BANNER='<div role="note" style="background:#7c2d12;color:#fff;font:600 13px/1.4 system-ui,Arial,sans-serif;padding:8px 12px;text-align:center">Student prototype for IT 114 (HCI) — not an official DFA website. Do not enter real personal or payment information.</div>'
+          find _site -name '*.html' -print0 | while IFS= read -r -d '' f; do
+            sed -i -e '0,/<head>/s//<head><meta name="robots" content="noindex, nofollow">/' \
+                   -e "0,/<body\([^>]*\)>/s//<body\1>${BANNER//\//\\/}/" "$f"
+          done
+          echo "Pages with banner: $(grep -rl 'Student prototype for IT 114' _site --include='*.html' | wc -l) of $(find _site -name '*.html' | wc -l)"
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4

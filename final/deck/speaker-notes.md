@@ -1,14 +1,14 @@
-# Speaker Notes — Final Defense (20 minutes, 18 slides)
+# Speaker Notes — Final Defense (20 minutes, 20 slides)
 
 Every member presents; the presenter for each slide is in brackets. Times are cumulative targets.
 
 | # | Slide | Presenter | Ends at |
 |---|---|---|---|
-| 1–3 | Title, roles, outline | Ganon | 2:00 |
-| 4–5 | Midterm recap, evolution | Ganon | 5:00 |
-| 6–11 | Platform, screens, flows, gestures, **live demo** | Laurente | 11:00 |
-| 12–14 | AI features, ethics, architecture | Sabarillo | 16:00 |
-| 15–18 | Method, results, iteration, Q&A | Layson | 20:00 |
+| 1–3 | Title, roles, outline | Ganon | 1:45 |
+| 4–5 | Midterm recap, evolution | Ganon | 4:30 |
+| 6–12 | Platform, screens, flows, gestures, website on a phone, **live demo** | Laurente | 11:00 |
+| 13–16 | AI features, AI on the website, ethics, architecture | Sabarillo | 16:30 |
+| 17–20 | Method, results, iteration, Q&A | Layson | 20:00 |
 
 ---
 
@@ -32,21 +32,25 @@ Every member presents; the presenter for each slide is in brackets. Times are cu
 
 **10 · Gestures [Laurente]** — Every gesture has feedback and a visible alternative (⋮ menu for long-press, Cancel button for swipe).
 
-**11 · LIVE DEMO [Laurente]** (≈ 4 min) — Use the Figma prototype in Mirror or the coded prototype on a phone. Before you start: Profile → Reset demo data. Follow the 4 numbered steps on the slide. Backup: screenshots on slides 8–10.
+**11 · Website on a phone [Laurente]** — The same Material 3 rules now cover the real 34-page booking website, including group booking. Four fixes from our own review: the month grid (the dropdown ran off-screen), confirm before leaving for the DFA site, and the group "View Group Details" → cancel path that used to show "Loading appointment…".
 
-**12 · AI patterns [Sabarillo]** — The four Track A patterns. Stress "all optional": the app works fully with AI off.
+**12 · LIVE DEMO [Laurente]** (≈ 4 min) — Use the Figma prototype in Mirror or the coded prototype on a phone. Before you start: Profile → Reset demo data. Follow steps 1–4 on the slide; step 5 is the booking website (open Step 1 of an individual booking beforehand, not in testing mode). Backup: screenshots on slides 8–11 and 14.
 
-**13 · Ethics [Sabarillo]** — Live: open "Why this answer?" and the privacy sheet. Explain that profile use is off by default, and that slots are sorted by date only (bias).
+**13 · AI patterns [Sabarillo]** — The four Track A patterns. Stress "all optional": the app works fully with AI off.
 
-**14 · Architecture [Sabarillo]** — Follow the numbered arrows. The orange confirmation gate is the key idea: the AI can propose, but only the user can act.
+**14 · AI on the website [Sabarillo]** — Walk left to right: the task card lists every step and waits; after Confirm the steps tick off and the "Applied" pop-up says exactly what changed and where (Show jumps there). Then the missing-fields list. Close with the rule: it proposes, you confirm; it never pays, agrees or cancels.
 
-**15 · Method [Layson]** — Within-subjects and counterbalanced, the same tasks on both versions; T4 tests the AI and privacy controls.
+**15 · Ethics [Sabarillo]** — Live: open "Why this answer?" and the privacy sheet. Explain that profile use is off by default, and that slots are sorted by date only (bias).
 
-**16 · Results [Layson]** — Read each row as before → after → what we changed. Say plainly whether SUS cleared 78. If a target was missed, say so and point to slide 17.
+**16 · Architecture [Sabarillo]** — Follow the numbered arrows. The orange confirmation gate is the key idea: the AI can propose, but only the user can act.
 
-**17 · Iteration [Layson]** — The top findings from the sessions and what you changed; the pre-test audit fixes; next steps.
+**17 · Method [Layson]** — Within-subjects and counterbalanced, the same tasks on both versions; the Midterm baseline is the commit we submitted (30bae80). T4 tests the app's AI and privacy controls; T5 tests the website assistant's confirm step.
 
-**18 · Q&A [all]** — Likely questions:
+**18 · Results [Layson]** — Read each row as before → after → what we changed. Say plainly whether SUS cleared 78. If a target was missed, say so and point to slide 19.
+
+**19 · Iteration [Layson]** — The top findings from the sessions and what you changed; the pre-test audit fixes; next steps.
+
+**20 · Q&A [all]** — Likely questions:
 - *Is the AI real?* The prototype uses deterministic rules, so every tester sees identical, safe answers. Production would use a grounded LLM with the same UI safeguards (Brief section 7).
 - *Why Android Material 3 instead of iOS?* Most Filipino smartphone users are on Android, and M3's 48 dp targets exceed the 44 pt requirement.
 - *How did you measure WCAG?* With an automated headless-Chrome scan of contrast and target size on every Midterm page and every Final state; the raw JSON is in `final/data/`.

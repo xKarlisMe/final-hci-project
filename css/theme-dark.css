@@ -230,3 +230,8 @@ html[data-theme="dark"] .btn.leave-booking-confirm:hover{background-color:#ccdff
 html[data-theme="dark"] .testing-page-index a{color:#f4e2c9}
 html[data-theme="dark"] .test-record-note,html[data-theme="dark"] .consent-testing-note{border:2px dashed #efd6b5;background-color:#423719;color:#f4e2c9}
 html[data-theme="dark"] .consent-testing-note{border-radius:8px}
+html[data-theme="dark"] .dob-native{border:0!important}
+html[data-theme="dark"] .dob-month{border:1px solid var(--line);border-radius:8px;background-color:#242628;color:var(--heading)}
+html[data-theme="dark"] .dob-month:hover{border-color:var(--blue);background-color:var(--soft)}
+html[data-theme="dark"] .dob-month[aria-pressed="true"]{border-color:var(--blue);background-color:var(--blue);color:#242628}
+html[data-theme="dark"] .dob-month-grid.is-invalid .dob-month:not([aria-pressed="true"]){border-color:#eca9a5}

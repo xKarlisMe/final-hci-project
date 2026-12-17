@@ -1,7 +1,8 @@
 # Rebuilds the deliverable PDFs (slide deck + HCI brief) from their HTML sources with headless Chrome.
 # Run from any folder:  powershell -ExecutionPolicy Bypass -File ".\final\build-pdfs.ps1"
-# The usability report (Deliverable 3) is printed from the usability kit in your own browser,
-# because its data lives in that browser's storage: open usability-kit/index.html -> Data tab -> Print / Save as PDF.
+# Deliverable 3 is built here from a clean browser profile, so it is the pre-session edition (protocol, tasks,
+# metric definitions, blank sheets, empty results). After the sessions, print it from the usability kit in the
+# browser that holds the data instead: open usability-kit/index.html -> Data tab -> Print / Save report as PDF.
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -14,10 +15,11 @@ if (-not $chrome) { throw 'Chrome or Edge not found.' }
 
 $out = Join-Path $root 'pdf'
 New-Item -ItemType Directory -Force $out | Out-Null
-$profileDir = Join-Path $env:TEMP 'dfa-pdf-build'
+$profileDir = Join-Path $env:TEMP ('dfa-pdf-build-' + [guid]::NewGuid())   # fresh profile: no stored test data
 
 $jobs = @(
   @{ src = 'deck\deck.html';         pdf = '1-Final-Defense-Slide-Deck.pdf' },
+  @{ src = 'usability-kit\index.html'; pdf = '3-Usability-Testing-Dataset-Metric-Summary.pdf' },
   @{ src = 'brief\hci-brief.html';   pdf = '4-Emerging-HCI-Architectural-Ethical-Brief.pdf' }
 )
 $ErrorActionPreference = 'Continue'   # Chrome reports progress on stderr; don't treat it as a failure
