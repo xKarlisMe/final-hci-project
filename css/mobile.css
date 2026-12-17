@@ -1300,6 +1300,12 @@ html[data-theme="dark"] .m3-drawer-item.is-done .m3-step-badge {
   .m3-longpress-hint {
     display: none;
   }
+
+  /* The navigation bar and FAB are phone/tablet controls (styled only below 1024px); the desktop header covers navigation. */
+  .m3-nav-bar,
+  .m3-fab {
+    display: none;
+  }
 }
 
 /* Cross-fade colours while the theme switches. */
