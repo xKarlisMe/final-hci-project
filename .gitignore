@@ -1,0 +1,5 @@
+# Tool crash logs and caches that are not part of the project
+*.stackdump
+Microsoft/
+__pycache__/
+*.pyc

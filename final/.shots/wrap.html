@@ -1,0 +1,28 @@
+<!DOCTYPE html><meta charset="utf-8"><title>wait</title>
+<style>html,body{margin:0;background:#fff}iframe{border:0;width:412px;height:892px;display:block}</style>
+<iframe id="f"></iframe>
+<script>
+const q = new URLSearchParams(location.search), shot = q.get('shot');
+const f = document.getElementById('f');
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const W = () => f.contentWindow, D = () => f.contentDocument;
+const load = src => new Promise(r => { f.onload = () => r(); f.src = '../../' + src; });
+async function ask(text) {
+  D().querySelector('.ai-entry').click(); await wait(500);
+  const i = D().getElementById('ai-input'); i.value = text;
+  D().querySelector('.ai-composer').requestSubmit(); await wait(4000); const m = [...D().querySelectorAll('.ai-thread .ai-msg')].pop(); m && m.scrollIntoView({block:'start'}); await wait(300);
+}
+const S = {
+  async proposal() { await load('pages/individual/appointment-schedule.html?dfa-testing=1'); await wait(1500); await ask('Pick the earliest date'); },
+  async applied() { await S.proposal(); [...D().querySelectorAll('.ai-thread button')].filter(b => b.textContent.trim() === 'Confirm').pop().click(); for (let i = 0; i < 40 && !D().querySelector('.ai-toast:popover-open, .ai-toast.is-open, .ai-toast:not([hidden])'); i++) await wait(200); D().querySelector('.ai-toast').dispatchEvent(new MouseEvent('mouseenter')); await wait(600); },
+  async missing() { await load('pages/group/group-personal.html?dfa-testing=1'); await wait(1500); await ask('What is still missing?'); },
+  async month() { await load('pages/individual/applicant-family.html?dfa-testing=1'); await wait(1500); const d = D().querySelector('details.dob'); d.open = true; await wait(300); d.querySelector('.dob-month-grid button:nth-child(3)').click(); D().getElementById('dob-label').scrollIntoView({block:'start'}); W().scrollBy(0, -70); await wait(800); },
+  async leave() { await load('index.html'); await wait(1500); D().querySelector('.m3-navbar [data-m3-confirm], [data-m3-confirm]').click(); await wait(900); },
+  async home() { await load('index.html'); await wait(1800); },
+  async cancel() { await load('index.html'); await wait(500);
+    const s = W().sessionStorage, p = 'dfa-appointment:lookup:';
+    s.setItem(p + 'appointment-code', JSON.stringify('DFA-GRP-2026-000001')); s.setItem(p + 'email', JSON.stringify('alex.reyes@example.com'));
+    await load('pages/group/cancel-group.html'); await wait(2000); },
+};
+S[shot]().then(() => document.title = 'done', e => document.title = 'ERR ' + e);
+</script>

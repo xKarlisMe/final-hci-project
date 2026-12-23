@@ -1,0 +1,558 @@
+﻿/* Shared styles for the passport appointment prototype. Loads local fonts and styles the homepage, booking forms, records, and payment screens across viewport sizes. */
+@font-face{font-family:Inter;src:url(../assets/fonts/Inter.ttf);font-weight:100 900}@font-face{font-family:Roboto;src:url(../assets/fonts/Roboto.ttf);font-weight:100 900}
+:root{--navy:#103a67;--blue:#266fab;--link:#185d9d;--heading:#172f50;--muted:#44566c;--line:#d4e0eb;--soft:#eaf2fb;--canvas:#f6f9fc}*{box-sizing:border-box}body{margin:0;color:var(--heading);font:16px/1.5 Inter,Arial,sans-serif;background:white}h1,h2,h3,h4,p,ul,ol,fieldset,dl,dd{margin:0}h1{font-size:34px;line-height:50px;font-weight:700}h2{font-size:22px;line-height:33px;font-weight:600}h3{font-size:19px;line-height:28px;font-weight:600}h4{font-size:16px;font-weight:600}p{color:var(--muted)}a{color:var(--link);text-decoration:none}button,input,select,summary{font:inherit}button,a,summary,input,select{touch-action:manipulation}button,summary{cursor:pointer}button:disabled{cursor:default}a:hover{text-decoration:underline}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #266fab;outline-offset:3px}img{display:block}fieldset{padding:0;border:0;min-width:0}legend{font-size:15px;font-weight:600;margin-bottom:8px}.skip{position:fixed;top:-100px;left:16px;z-index:100;padding:12px;background:white;border:2px solid var(--link)}.skip:focus{top:16px}
+/* Lay out the agency banner, seal, and primary navigation. */
+.agency{background:var(--navy);color:white;display:flex;align-items:center;gap:16px;padding:16px 64px;min-height:92px}.seal-slot{width:60px;height:60px;display:grid;place-items:center;flex:none}.seal-slot img{width:56px;height:50px;object-fit:contain}.agency p{color:white}.agency .republic{font-size:13px;font-weight:600;line-height:19px}.agency .system{font-size:22px;font-weight:700;line-height:32px}.navigation{padding:8px 64px;display:flex;flex-wrap:wrap;gap:8px 16px;background:white;min-height:64px}.navigation a{height:48px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:15px;font-weight:600;border:1px solid transparent;border-radius:8px;position:relative;color:var(--heading)}.navigation a:nth-child(1){width:136px}.navigation a:nth-child(2){width:190px}.navigation a:nth-child(3){width:226px}.navigation a:nth-child(4){width:246px}.navigation a:nth-child(5){width:176px}.navigation a:hover,.btn.secondary:hover{background:#e4f0ff;text-decoration:none}.navigation a[aria-current=page]{background:var(--soft);border-color:#b3d3f1}.navigation a[aria-current=page]:after{content:'';position:absolute;bottom:0;left:15px;right:15px;height:3px;background:var(--link)}.icon{width:20px;height:20px;flex:none}.mobile-menu{display:none}
+/* Define the page shell, booking steps, and form panels. */
+.page{background:var(--canvas);padding:32px 64px 24px}.intro{display:grid;gap:8px;margin-bottom:16px}.eyebrow{color:var(--link);font-size:13px;font-weight:700;line-height:19px}.intro>p:last-child{font-size:16px;line-height:24px}.columns{display:grid;grid-template-columns:304px minmax(0,1fr);gap:24px;align-items:start}.panel,.sidebar,.chunk{background:white;border:1px solid var(--line);border-radius:12px}.panel{padding:16px 24px;display:grid;gap:16px;border-radius:14px;min-width:0}.sidebar{padding:16px;display:grid;gap:8px}.sidebar .caption{font-size:13px;font-weight:700;color:var(--muted);line-height:19px}.sidebar h2{font-size:19px;line-height:28px}.sidebar ol{list-style:none;padding:8px 0 0;display:grid;gap:8px;border-top:1px solid #d8e2ed}.step{display:flex;align-items:center;gap:8px;padding:10px 8px;border:1px solid var(--line);border-radius:8px;min-height:61px;font-size:14px;line-height:21px}.step .number{width:26px;text-align:center;font-weight:700;flex:none}.step small{display:block;font-size:12px;line-height:18px}.step.done{background:#f1f8f4;border-color:#bdd9cb}.step.done small{color:#165f3a}.step.current{background:#e4f0ff;border:2px solid #266fab;padding:9px 7px;font-weight:700}.step.current small{color:#185d9d}.chunk{padding:16px 24px;display:grid;gap:8px;scroll-margin-top:24px}.chunk>p,.help{font-size:14px;line-height:21px}
+/* Style form fields and the native birthdate disclosure. */
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px}.field{display:grid;gap:8px;min-width:0;align-content:start}.field.full{grid-column:1/-1}.field>label{font-size:15px;line-height:22px;font-weight:600}.field>input,.field>select,.dob>summary{height:56px;width:100%;padding:12px 14px;border:1px solid #d4d9df;border-radius:8px;background:white;color:#596676;font-size:16px;line-height:24px;min-width:0}.field>select{border-radius:0}.group .field>input,.group .field>select,.group .dob>summary{border:1.75px solid #49698b;border-radius:8px}.field small{font-size:12px;line-height:18px;color:var(--muted)}.dob>summary{list-style:none;display:flex;align-items:center;justify-content:space-between}.dob>summary:after{content:'⌄';color:var(--blue);font-size:20px}.dob-content{margin-top:8px;border:1px solid var(--line);border-radius:8px;padding:16px;display:grid;gap:12px;background:white}.dob-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.dob-grid label{font-size:12px}.dob-grid select{width:100%;height:44px;border:1px solid var(--line);background:white;color:var(--heading);border-radius:4px}
+/* Define action variants and reusable notice, consent, and summary styles. */
+.btn{border:0;border-radius:8px;padding:12px 16px;min-height:52px;display:inline-flex;align-items:center;justify-content:center;gap:10px;font-size:16px;line-height:24px;font-weight:600;background:var(--blue);color:white;text-align:center;max-width:100%}.btn:hover{background:#1c5c94;text-decoration:none}.btn.secondary{background:white;border:2px solid var(--blue);color:var(--blue)}.btn.danger{background:#be2338;color:white}.btn:disabled,.btn.disabled{background:#becbd6;color:#536579;border:1px solid #d4d9df}.actions{border-top:1px solid #d8e2ed;padding-top:16px;display:flex;gap:16px;flex-wrap:wrap}.actions .btn{width:258px}.actions .btn.primary{width:300px}.individual .actions{justify-content:flex-end}.note{padding:16px;background:var(--soft);border-radius:8px;font-size:14px;line-height:21px;color:var(--heading)}.note.success{background:#e5f7ed;color:#1d4635;padding:24px}.check{display:flex;align-items:center;gap:12px;min-height:48px;padding:8px 16px;font-size:14px;line-height:20px;color:#222;cursor:pointer}.check input{width:22px;height:22px;flex:none;accent-color:var(--blue);margin:0}.check.strong{font-size:16px;line-height:24px;font-weight:600;color:var(--heading)}.check.strong input{width:28px;height:28px}.inline-choice{display:flex;align-items:center;gap:8px;min-height:44px;font-size:14px}.inline-choice input{width:22px;height:22px;accent-color:var(--blue)}.radios{display:flex;gap:100px;flex-wrap:wrap}.summary-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}.summary-grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}.summary-grid dt{font-size:12px;line-height:18px;text-transform:uppercase;margin-bottom:4px}.summary-grid dd{font-size:16px;line-height:24px;font-weight:600;overflow-wrap:anywhere}.edit{background:var(--soft);padding:8px 12px;border-radius:6px;display:block;font-size:14px;font-weight:600;min-height:40px}
+/* Style group applicant controls and additional applicant sections. */
+.manager{padding:18px 20px;background:#f4f8fd;border:1px solid #bdd5f3;border-radius:8px;display:grid;gap:10px}.manager-header{display:flex;justify-content:space-between;gap:16px}.manager p{font-size:14px;line-height:21px}.manager-actions{display:flex;gap:12px;flex-wrap:wrap}.manager-actions .btn{width:258px}.additional{padding:24px}.additional>.chunk{padding:16px}.additional h4{color:var(--link)}
+/* Style policy content and the appointment calendar, including availability states. */
+.policy{display:grid;gap:16px}.policy .privacy{color:#e50028;font-style:italic;font-weight:500}.calendar-picker>summary{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 20px;min-height:64px;border:1px solid var(--line);border-radius:8px;font-weight:600;list-style:none}.calendar-picker>summary span:last-child{margin-left:auto;color:var(--link);font-size:15px}.calendar{padding:20px;border:1px solid var(--line);border-radius:12px;margin-top:8px;display:grid;gap:16px}.calendar-layout{display:flex;gap:24px;flex-wrap:wrap}.days{display:grid;grid-template-columns:repeat(7,52px);gap:8px}.weekday{text-align:center;font-size:12px;color:#536579}.day{display:flex;flex-direction:column;align-items:center;justify-content:center;width:52px;height:52px;background:#e3f5e9;color:#146b38;border:1px solid #70b98b;border-radius:8px;font-size:17px;font-weight:600;line-height:25px}.day small{font-size:14px;line-height:18px}.day.booked{background:#fde8ec;border-color:#e4a0ab;color:#a32138}.day.closed{background:#f0f2f5;border-color:transparent;color:#64748b}.legend{background:var(--soft);padding:16px;border-radius:10px;display:grid;gap:16px;max-width:340px}.legend p{padding:12px;border-radius:8px;font-size:15px}.legend .available{background:#e3f5e9;color:#146b38}.legend .booked{background:#fde8ec;color:#a32138}.legend .closed{background:#f0f2f5;color:#64748b}.calendar-status{margin-top:8px}
+/* Style the booking gateway and its supporting step descriptions. */
+.gateway .panel{gap:24px}.gateway .chunk{border:0;padding:0}.gateway .soft{background:var(--soft);padding:16px 24px;border-radius:10px;display:grid;gap:8px}.gateway .type-buttons{display:flex;flex-wrap:wrap;gap:16px}.gateway .type-buttons .btn{width:350px;height:56px}.support-step{display:flex;align-items:center;gap:8px;min-height:48px;font-size:13px;line-height:20px}.support-step .badge{width:42px;padding:8px;background:var(--soft);border-radius:12px;text-align:center;color:var(--link);font-weight:700;flex:none}.support-step small{display:block;font-size:12px;line-height:18px;color:var(--muted)}.support-step strong{font-weight:600}
+/* Lay out the homepage service cards, notices, contact details, and footer. */
+.home{font-family:Roboto,Arial,sans-serif}.home .agency{padding:16px 48px 16px 145px;gap:22px;min-height:144px}.home .seal-slot,.home .seal-slot img{width:112px;height:112px}.home .agency .republic{font-size:13px;font-weight:400}.home .agency .system{font-size:29px;line-height:43px;font-weight:400}.home .address{font-size:12px;line-height:18px}.home-main{padding:32px 64px 24px;display:grid;gap:16px}.home-title{text-align:center}.home-title h2{font-size:24px;line-height:35px;color:#536579;font-weight:700;margin-bottom:4px}.home-title h1{font-size:28px;line-height:41px;color:#236ab3}.services{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:0 -8px}.service{height:159px;border:2px solid #71869b;border-radius:22px;display:flex;align-items:center;justify-content:center;gap:16px;color:#101010;font-weight:700;font-size:20px;line-height:23px;min-width:0}.service:hover{border-width:3px;border-color:#266fab;text-decoration:none;background:#a5d8f3}.service{transition:background-color .12s,border-color .12s,border-width .12s}.service-icon{width:112px;height:112px;display:grid;place-items:center;flex:none}.service:last-child{font-size:17px}.important{display:flex;align-items:center;gap:16px;background:#f7fbfe;border:1px solid #d5e1ec;border-radius:10px;padding:16px 20px}.important:before{content:'';width:5px;height:76px;background:#82d0e6;border-radius:2px;flex:none}.important strong{color:#236ab3;font-size:16px;line-height:24px;display:block;margin-bottom:8px}.important p{font-size:14px;line-height:21px;color:#536579}.contacts{margin:8px 64px 16px;background:#f7fbfe;border:1px solid #d5e1ec;border-radius:10px;padding:16px 48px;position:relative;display:grid;gap:16px;text-align:center}.contacts:before{content:'';position:absolute;width:5px;height:177px;left:20px;top:16px;background:#82d0e6;border-radius:2px}.contacts h2{font-size:23px;font-weight:700;line-height:35px}.contact-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:1fr;align-items:stretch;gap:16px}.contact-card{padding:16px;border:1px solid var(--line);border-radius:8px;background:white;display:grid;gap:8px}.contact-card h3{font-size:17px;line-height:26px;font-weight:700}.contact-card p{font-size:16px;line-height:24px;color:#34475e}.home-footer{padding:24px 160px;background:#626262;color:#f7f9fc;display:grid;gap:16px}.footer-identity{display:flex;align-items:center;gap:24px}.footer-identity img{width:88px;height:78px;object-fit:contain}.home-footer p{color:#e1e6ee}.footer-identity .department{font-size:25px;line-height:38px;color:#f7f9fc}.footer-identity .office{font-size:22px;line-height:33px;color:#f7f9fc;margin:8px 0}.copyright{font-size:15px;line-height:23px;border-top:1px solid #e1e6ee;padding-top:16px}
+/* Lay out payment channel choices and the shared fee summary. */
+.merchant{background:#f3f7fc;min-height:100vh}.checkout-header{background:#123b65;padding:20px 64px;min-height:90px;color:white;display:flex;align-items:center;justify-content:space-between;gap:24px}.checkout-header p{color:white;font-size:12px;font-weight:700;line-height:18px}.checkout-header h2{font-size:19px;line-height:26px}.checkout-header>span{font-size:13px;font-weight:600}.merchant .page{background:transparent;padding-top:30px}.merchant .intro{margin-bottom:35px;gap:6px}.merchant h1{font-size:30px;line-height:44px;color:#173453}.merchant .intro>p:last-child{font-size:15px;line-height:25px}.checkout-grid{display:grid;grid-template-columns:minmax(0,790fr) minmax(0,498fr);gap:24px}.checkout-panel{background:white;border:1px solid #d3e0ef;border-radius:14px;padding:28px;display:flex;flex-direction:column;gap:15px;min-width:0;min-height:846px}.checkout-panel h2{font-size:24px;font-weight:700;line-height:34px;display:flex;align-items:center;gap:14px}.checkout-number{background:var(--blue);color:white;border-radius:6px;padding:4px 12px;font-size:22px;line-height:32px}.checkout-panel>p,.channel-box>p{font-size:14px;color:#4f6579;line-height:24px}.channel-tabs,.providers{display:flex;gap:12px}.channel-tabs .btn{flex:1;min-width:0;padding:12px 8px;font-size:16px}.providers label{flex:1;min-width:0;position:relative}.providers input,.processing input{position:absolute;opacity:0;width:1px;height:1px}.providers span{width:100%;min-height:72px}.providers input:focus-visible+span,.processing input:focus-visible+span{outline:3px solid #9a3412;outline-offset:3px}.providers input:checked+span,.processing input:checked+span{box-shadow:inset 0 0 0 1px var(--blue);background:#f5f9fe}.channel-box{padding:20px;background:#f3f7fc;border-radius:10px;display:grid;gap:15px;align-content:start;min-height:512px}.channel-box h3{font-size:20px;line-height:30px;font-weight:700}.channel-box .caption{font-size:12px;color:#1664a5;font-weight:700}.channel-box .chunk{padding:16px}.channel-box .chunk p{font-size:14px;line-height:44px;color:#4f6579}.channel-box .chunk h4{font-size:15px}.checkout-panel>.footnote{font-size:12px;line-height:20px}.pay-summary{display:flex;flex-direction:column;gap:18px}.amount-row{display:grid;grid-template-columns:1fr 42%;gap:8px;font-size:14px;color:#4f6579}.amount-row strong{font-size:17px;line-height:28px;color:#173453;font-weight:600}.processing{display:grid;gap:12px;border-top:1px solid #d8e2ed;padding-top:16px}.processing legend{float:left;color:#1664a5;font-size:13px;font-weight:700;margin:0}.processing label{position:relative}.processing .btn{width:100%;min-height:56px}.selected-processing{font-size:14px;color:#4f6579}.selected-processing strong{color:var(--heading);margin-left:24px}.fee-lines{display:grid;gap:18px;border-top:1px solid #d8e2ed;padding-top:16px}.total{border-top:1px solid #d8e2ed;padding-top:16px;font-size:18px;font-weight:700;color:#173453}.total strong{color:#1664a5;font-size:21px}.payment-warning{background:#fff4df;color:#80510b;padding:16px;border-radius:10px;font-size:13px;line-height:40px}.payment-warning strong{display:block;font-size:12px;line-height:18px}.pay-summary .btn{width:100%}.pay-summary .footnote{font-size:12px;line-height:20px}.qr-slot{padding:16px;background:white;border:1px solid var(--line);border-radius:8px;display:grid;gap:16px}.qr-slot img{width:184px;height:184px;border:1px solid #d3e0ef;padding:16px}.qr-slot strong{font-size:14px}.fee-source{font-size:13px;line-height:22px;margin:48px 0 24px;color:#4f6579}
+/* Style standalone cancellation dialogs and appointment records. */
+.modal-page{background:#172d43;min-height:100vh;display:grid;place-items:center;padding:32px}.dialog{width:608px;max-width:100%;background:white;border:1px solid #d3dfeb;border-radius:16px;padding:30px;display:grid;gap:16px;box-shadow:0 16px 40px #0002}.dialog h1{font-size:28px;line-height:39px}.dialog p{font-size:16px;line-height:26px}.dialog .warning{padding:18px;background:#fff6e6;border:1px solid #bc6a09;border-radius:10px;display:grid;gap:8px}.dialog .warning p{color:var(--heading);font-size:15px;line-height:24px}.dialog .warning strong{font-size:15px}.dialog .actions{border:0;padding:0;flex-wrap:nowrap;gap:12px}.dialog .btn{flex:1;font-size:15px}.dialog small{font-size:14px;color:var(--muted)}.code{font-size:26px;font-weight:700;letter-spacing:1px;padding:16px 20px;background:#f0f6fc;border-radius:8px}.record .chunk{padding:24px}.record .panel>h2{font-size:23px}.record .summary-grid{margin-top:8px}.static-note{font-size:12px;color:var(--muted)}
+/* Style the public consular requirements and advisories pages. */
+.oca{font-family:Roboto,Arial,sans-serif}.oca-nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:2px 24px;background:#f7f7f7;min-height:48px;font-size:14px}.oca-nav a{padding:10px 12px;color:var(--heading);display:flex;align-items:center;gap:8px}.oca-nav .gov{font-size:19px}.oca-nav input{height:40px;border:1px solid #9fb5cd;border-radius:3px;width:144px;padding:8px}.oca .agency{min-height:125px;gap:20px;padding:16px 64px}.oca .agency .republic{font-size:12px;font-weight:400}.oca .agency .system{font-family:Georgia,serif;font-size:28px;font-weight:400;line-height:32px}.oca .agency .address{font-size:12px;line-height:18px}.oca .clock{margin-left:auto;text-align:right;font-size:13px}.oca .hero{height:450px;overflow:hidden;background:#5abaff}.oca .hero img{width:100%;height:450px;object-fit:cover}.oca .banner{background:#0c2d59;color:#ffcd00;text-align:center;font-size:28px;line-height:48px;font-weight:700}.oca-content{padding:32px 72px}.oca-content>h1{text-align:center;font-size:30px;line-height:44px;color:#103766}.requirements-title{font-size:23px;text-align:center;margin-bottom:48px;font-weight:700}.requirements-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:40px;max-width:1160px;margin:auto}.requirement-category{font-size:15px}.requirement-icon{height:90px;display:grid;place-items:center;margin-bottom:16px}.requirement-category h3{font-size:15px;line-height:22px;color:#777;text-align:center;font-weight:700}.requirement-category small{display:block;text-align:center;color:#777;font-size:12px;margin-bottom:20px}.requirement-category ul{padding-left:20px;color:#66788d}.requirement-category li{padding:3px 0}.advisories{display:grid;gap:10px;margin-top:20px}.advisory-item{border:1px solid #d4d4d4;padding:12px 16px;display:grid;gap:6px;font-size:14px}.advisory-item h2{font-size:14px;line-height:20px;color:#0d5e99;font-weight:700}.advisory-item .date{color:#92500c;font-weight:700}.advisory-item p{font-size:14px;line-height:24px}.advisory-item a{font-size:13px}.pagination{text-align:right;margin-top:28px;color:var(--link)}
+/* Tighten desktop spacing between the full desktop layout and the tablet breakpoint. */
+@media(min-width:1024px) and (max-width:1439px){.page{padding-left:48px;padding-right:48px}.agency,.navigation{padding-left:48px;padding-right:48px}.columns{grid-template-columns:260px minmax(0,1fr)}.navigation{gap:8px}.navigation a:nth-child(n){width:auto;padding-left:16px;padding-right:16px}.home .agency{padding-left:8vw}.home-main{padding-left:4.45vw;padding-right:4.45vw}.service{font-size:18px;gap:8px}.service-icon{width:90px}.contacts{margin-left:4.45vw;margin-right:4.45vw}.home-footer{padding-left:11.1vw;padding-right:11.1vw}.checkout-header{padding-left:48px;padding-right:48px}.checkout-panel{padding:24px}.checkout-panel h2{font-size:22px}.channel-tabs .btn{font-size:14px}}
+/* Switch to single-column content and disclosure navigation on tablet widths. */
+@media(max-width:1023px){.page{padding:28px 32px 24px}.agency{padding:16px 32px}.agency .system{font-size:20px}.navigation{display:none}.mobile-menu{display:block;background:white}.mobile-menu summary{position:absolute;right:32px;top:25px;background:white;padding:8px 12px;border-radius:6px;color:var(--heading);list-style:none;font-size:14px;font-weight:600}.mobile-menu .navigation{display:flex;padding:8px 32px}.mobile-menu .navigation a:nth-child(n){width:auto;padding:0 12px}.agency>div:last-child{padding-right:90px}.columns{display:block}.sidebar{display:none}.panel{padding:20px 24px}.fields{gap:12px 16px}.home .agency{padding:16px 32px}.home .agency>div:last-child{padding-right:0}.home .agency .system{font-size:24px;line-height:34px}.home-main{padding:28px 32px 24px}.services{grid-template-columns:repeat(2,minmax(0,1fr));margin:0}.contacts{margin:8px 32px 16px;padding:20px 32px}.contact-grid{grid-template-columns:1fr}.contacts:before{height:calc(100% - 32px);left:16px}.home-footer{padding:24px 32px}.checkout-grid{grid-template-columns:1fr}.checkout-panel{min-height:0}.checkout-header{padding:20px 32px}.merchant .intro{margin-bottom:24px}.channel-box{min-height:350px}.fee-source{margin-top:32px}.checkout-header>span{display:none}.gateway .type-buttons{flex-wrap:nowrap}.gateway .type-buttons .btn{width:50%;font-size:14px}.calendar{padding:16px}.days{grid-template-columns:repeat(7,minmax(0,52px))}.oca .agency{padding:16px 32px}.oca .clock{display:none}.oca-nav{padding:8px 24px}.oca-nav a{padding:8px}.oca .hero,.oca .hero img{height:320px}.oca-content{padding:24px 32px}.requirements-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:32px}}
+/* Stack fields and actions and shrink spacing for narrow mobile layouts. */
+@media(max-width:599px){h1{font-size:28px;line-height:39px}h2{font-size:21px;line-height:30px}.page{padding:24px}.agency{padding:12px 24px;min-height:84px;gap:10px}.seal-slot{width:44px;height:50px}.seal-slot img{width:44px;height:44px}.agency .republic{font-size:10px;line-height:16px}.agency .system{font-size:14px;line-height:20px}.agency>div:last-child{padding-right:62px}.mobile-menu summary{right:24px;top:24px;padding:6px 8px;font-size:12px}.mobile-menu .navigation{padding:8px 24px}.panel{padding:16px;gap:16px}.chunk{padding:16px}.fields,.summary-grid,.summary-grid.three{grid-template-columns:1fr}.field.full{grid-column:auto}.field>label{font-size:14px}.field>input,.field>select,.dob>summary{font-size:15px}.actions{gap:12px}.actions .btn,.actions .btn.primary{width:100%}.check{padding:8px 0}.check.strong{font-size:14px}.manager{padding:16px}.manager-header{flex-wrap:wrap}.manager-actions .btn{width:100%;font-size:14px}.additional{padding:16px}.radios{gap:48px}.calendar-picker>summary{padding:12px;font-size:14px}.calendar-picker>summary span:last-child{font-size:12px}.calendar{padding:8px}.calendar-layout{display:block}.days{width:100%;gap:4px;grid-template-columns:repeat(7,minmax(0,1fr))}.day{width:100%;height:46px;font-size:15px}.legend{margin-top:16px}.gateway .soft{padding:16px}.gateway .type-buttons{flex-direction:column}.gateway .type-buttons .btn{width:100%}.home .agency{padding:16px 24px;gap:14px;min-height:116px}.home .seal-slot,.home .seal-slot img{width:70px;height:70px}.home .agency .republic{font-size:10px}.home .agency .system{font-size:17px;line-height:23px}.home .address{font-size:9px;line-height:14px}.home-main{padding:24px}.home-title h2{font-size:20px;line-height:29px}.home-title h1{font-size:24px;line-height:34px}.services{grid-template-columns:1fr}.service{height:140px;font-size:20px;justify-content:flex-start;padding:0 20px}.service:last-child{font-size:18px}.service-icon{width:112px}.important{padding:16px;gap:12px}.important:before{height:130px}.contacts{margin:0 24px 16px;padding:16px 24px}.contacts h2{font-size:22px}.contact-card{padding:16px 12px}.contact-card p{overflow-wrap:anywhere}.home-footer{padding:24px}.footer-identity{align-items:flex-start;gap:16px}.footer-identity img{width:60px;height:60px}.footer-identity .department{font-size:19px;line-height:27px}.footer-identity .office{font-size:17px;line-height:25px}.footer-identity p{font-size:14px}.copyright{font-size:13px}.checkout-header{padding:16px 24px}.checkout-header h2{font-size:17px}.merchant h1{font-size:28px;line-height:39px}.checkout-panel{padding:20px 16px}.checkout-panel h2{font-size:20px;line-height:30px;gap:12px}.channel-tabs{gap:8px}.channel-tabs .btn{font-size:12px;padding:8px 4px;min-height:48px}.channel-box{padding:16px;min-height:300px}.providers{gap:8px;flex-wrap:wrap}.providers label{min-width:70px}.providers .btn{font-size:14px;min-height:58px}.payment-warning{line-height:27px}.dialog{padding:24px}.dialog h1{font-size:25px;line-height:35px}.dialog .actions{flex-wrap:wrap}.dialog .btn{flex:1 0 100%}.modal-page{padding:24px}.code{font-size:18px;padding:12px}.oca .agency{padding:16px 24px}.oca .agency>div:last-child{padding-right:0}.oca .agency .system{font-size:20px;line-height:27px}.oca .agency .address{font-size:10px}.oca-nav a{font-size:12px}.oca-content{padding:24px}.oca .hero,.oca .hero img{height:220px}.oca .banner{font-size:24px;line-height:42px}.requirements-grid{grid-template-columns:1fr}.requirements-title{font-size:20px;margin-bottom:32px}.oca-content>h1{font-size:26px}.record .chunk{padding:16px}}
+/* Animate control feedback when motion is allowed. Simplify printed records and keep summary sections together. */
+@media(prefers-reduced-motion:no-preference){a,button{transition:background-color .12s,border-color .12s}}@media print{.navigation,.mobile-menu,.actions,.skip{display:none}.page{padding:20px}.columns{display:block}.sidebar{display:none}.panel{border:0}.chunk{break-inside:avoid}}
+/* Retain text for assistive technology and align shared field and date-summary labels. */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}.field-label{font-size:15px;line-height:22px;font-weight:600}.static-preview{margin-top:0}.static-preview summary{font-size:12px;color:var(--muted)}.static-preview[open]{padding:12px;background:var(--soft);border-radius:8px}.oca .seal-slot,.oca .seal-slot img{width:76px;height:76px}
+/* Refinements from desktop and responsive comparison. */
+/* Apply desktop refinements for the homepage, gateway, lookup, checkout, and requirements pages. */
+.agency>div:last-child,.footer-identity>div,.important>div,.home-main>*{min-width:0}.home .agency>div:last-child{display:flex;flex-direction:column;gap:2px}.home-title,.services,.important{min-width:0}.service{position:relative}.service-icon{position:absolute;left:28.5px;top:21.5px}.service>span:last-child{position:absolute;left:156.5px;top:54.5px}.service:nth-child(2) .service-icon{left:12px}.service:nth-child(2)>span:last-child{left:140px}.service:nth-child(3) .service-icon{left:44px}.service:nth-child(3)>span:last-child{left:172px}.service:nth-child(4) .service-icon{left:33.5px}.service:nth-child(4)>span:last-child{left:161.5px}.gateway .seal-slot img{width:60px;height:60px}.gateway .eyebrow{line-height:20px}.gateway h1{line-height:51px}.gateway .intro{margin-bottom:20px}.gateway .panel>section:not(.chunk):not(.soft){display:grid;gap:12px}.gateway .panel>section:last-child{gap:8px}.gateway .panel>section:last-child h3{font-size:20px;line-height:30px}.gateway .check.strong{padding:0;min-height:28px}.check input{appearance:none;background:white;border:1px solid #d4d9df;border-radius:4px;display:grid;place-items:center}.check.strong input{border-color:var(--link);border-radius:5px}.check input:checked{background:var(--blue);border-color:var(--blue)}.check input:checked:after{content:'✓';color:white;font-size:17px;font-weight:700}.manager-actions .btn.secondary:disabled{background:white;color:#596676;border:2px solid #d4d9df}.field>select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,#266fab 50%),linear-gradient(135deg,#266fab 50%,transparent 50%);background-position:calc(100% - 17px) 26px,calc(100% - 13px) 26px;background-size:4px 4px;background-repeat:no-repeat;padding-right:32px}.management .actions{justify-content:flex-start}.management .actions .btn{width:300px}.management .actions .btn.disabled{background:#e5ecf3;border:0}.management .check.strong{font-size:15px;line-height:24px;min-height:28px;padding:0}.management .check.strong input{width:28px;height:28px}.management .note{padding:16px}.additional>.chunk>h3{font-size:16px;line-height:26px;color:var(--link)}.checkout-panel h2{font-size:23px}.checkout-number{width:40px;height:40px;padding:0;display:grid;place-items:center;font-size:20px;line-height:30px;flex:none}.checkout-panel>p{line-height:21px}.channel-tabs{gap:14px;min-height:58px}.channel-tabs>.btn{height:56px}.channel-box{min-height:510px}.channel-box>h3{line-height:29px}.channel-box>p{line-height:22px}.channel-box .caption{line-height:18px}.channel-box>strong{font-size:18px;line-height:27px;font-weight:600}.channel-box .chunk{gap:9px;border-radius:9px;min-height:148px}.channel-box .chunk h3{font-size:15px;line-height:22px}.providers{min-height:74px}.providers input:checked+span,.processing input:checked+span{box-shadow:none;background:white}.pay-summary{padding:26px;gap:13px}.amount-row{grid-template-columns:minmax(0,262fr) minmax(0,154fr);max-width:424px;width:100%;min-height:31px;line-height:27px}.amount-row strong{font-size:16px;line-height:28px}.processing{gap:13px;padding-top:13px}.processing legend{line-height:20px}.selected-processing{line-height:22px;min-height:24px}.fee-lines{gap:13px;padding-top:13px}.total{padding-top:13px;min-height:45px}.total strong{font-size:21px}.payment-warning{padding:13px;line-height:39px;border-radius:9px;min-height:121px}.payment-warning strong{margin-bottom:5px}.pay-summary>.btn.primary{min-height:54px}.pay-summary>.btn.secondary{min-height:48px;padding:10px 16px}.pay-summary>.footnote{line-height:34px}.merchant .intro{margin-bottom:34px}.merchant .eyebrow{font-size:12px}.dialog .actions .secondary{border:1px solid #c1d3e8;color:var(--heading)}.oca .agency .system{border-top:1px solid #b1c4d7;font-weight:400}.requirement-category ul{margin-top:20px}.requirement-category small{margin-bottom:0;min-height:18px}.requirement-category li{line-height:20px}.oca .hero img{object-fit:fill}
+/* Adjust service card spacing at intermediate desktop widths. */
+@media(min-width:1024px) and (max-width:1439px){.service-icon{left:8px;width:90px}.service>span:last-child{left:110px;font-size:17px}.service:nth-child(n) .service-icon{left:8px}.service:nth-child(n)>span:last-child{left:110px}.checkout-panel h2{font-size:22px}}
+/* Align service cards and payment summaries in the tablet layout. */
+@media(max-width:1023px){.service:nth-child(n) .service-icon{left:20px}.service:nth-child(n)>span:last-child{left:148px}.pay-summary{min-height:0}.channel-box{min-height:350px}.checkout-panel h2{font-size:22px}.home .agency>div:last-child{padding-right:0}.home .agency .system{overflow-wrap:normal}}
+/* Reduce compact-screen spacing and allow long labels to wrap. */
+@media(max-width:599px){.home-title h1{overflow-wrap:anywhere}.service:nth-child(n) .service-icon{left:20px;top:12px}.service:nth-child(n)>span:last-child{left:148px;top:44px;font-size:18px;right:8px}.gateway .seal-slot img{width:44px;height:44px}.gateway h1{line-height:39px}.gateway .eyebrow{font-size:12px}.gateway .terms-link .icon{width:20px;height:20px}.gateway .check.strong{align-items:flex-start}.checkout-panel h2{font-size:20px}.pay-summary{padding:20px 16px}.channel-box{min-height:300px}.payment-warning{line-height:27px}.amount-row{grid-template-columns:1fr 40%}.management .actions .btn{width:100%}.management .check.strong{align-items:flex-start}.oca .seal-slot,.oca .seal-slot img{width:60px;height:60px}.field-label{font-size:14px}}
+/* Constrain cancellation dialogs and size responsive group review rows. */
+.modal-page{grid-template-columns:minmax(0,1fr);justify-items:center}.dialog{width:100%;max-width:608px;min-width:0}.applicant-review-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;font-size:14px;line-height:21px}.applicant-review-row p{font-size:14px;line-height:21px}@media(max-width:599px){.applicant-review-row{grid-template-columns:1fr}}
+/* Align booking actions and style supplementary workflow steps and status content. */
+.intro-screen .actions,.consent-screen .actions,.confirmation-screen .actions,.review-screen .actions{justify-content:flex-start}.old-step{border:0;background:transparent;min-height:48px;padding:4px 8px}.old-step.current{background:var(--soft);border:0;padding:4px 8px;font-weight:500}.old-step.done{background:transparent}.sidebar:has(.old-step) ol{gap:8px}.sidebar:has(.old-step)>.note{padding:8px 12px;font-size:14px}.sidebar:has(.old-step)>.note p{font-size:12px;line-height:18px;margin-top:8px}.intro-top{display:flex;justify-content:space-between;gap:16px}.intro-top small{font-size:13px;line-height:28px;color:var(--muted)}.calendar-symbol{font-size:24px;line-height:28px;color:var(--link)}.policy>.btn{justify-self:start;min-width:420px;max-width:100%;background:var(--soft);border:0;color:var(--link)}@media(max-width:599px){.policy>.btn{min-width:0;width:100%}}
+/* Highlight the selected passport processing speed. */
+.processing input:checked+.btn{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 0 0 3px #d8e8f5,inset 0 0 0 1px var(--blue)}
+/* Style the calendar summary after a day is selected. */
+.calendar-picker>summary.has-selected-date{justify-content:flex-end;color:var(--link)}
+/* Align the calendar disclosure and style birthdate confirmation and age reminders. */
+.calendar-picker>summary,.calendar-picker>summary.has-selected-date{justify-content:flex-start}.calendar-picker>summary span:last-child{margin-left:0}.dob-confirm{width:100%;margin-top:12px}.dob-content{display:grid;gap:12px}.dob-reminder{display:block}.dob-age-reminder{display:block!important;width:100%;max-width:100%;padding:12px 14px;border:2px solid #be2338!important;border-radius:8px;background:#fff1f2!important;color:#8f1725!important;font-family:Inter,Arial,sans-serif!important;font-size:16px!important;font-weight:600!important;line-height:24px!important;text-align:left!important}.dob-age-reminder::before{content:'!';display:inline-grid;place-items:center;width:22px;height:22px;margin-right:8px;border-radius:50%;background:#be2338;color:white;font-size:13px;font-weight:700}@media(max-width:599px){.dob-age-reminder{font-size:15px!important;line-height:22px!important;padding:10px 12px}}
+/* Style the shared reminder and lookup-alert dialog and its backdrop. */
+.payment-reminder-dialog{width:min(608px,calc(100vw - 32px));max-width:calc(100vw - 32px);border:1px solid var(--line);border-radius:8px;padding:24px;color:var(--heading);box-shadow:0 16px 40px #0003}.payment-reminder-dialog::backdrop{background:rgba(16,58,103,.6)}.payment-reminder-dialog h2{margin-bottom:8px}.payment-reminder-dialog p{line-height:26px}.payment-reminder-dialog .actions{justify-content:flex-end;margin-top:20px}@media(max-width:599px){.payment-reminder-dialog{padding:20px}.payment-reminder-dialog .actions{flex-direction:column}.payment-reminder-dialog .actions .btn{width:100%}}
+/* Keep the dialog actions aligned and stack them on small screens. */
+.payment-reminder-dialog .actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));justify-content:initial}.payment-reminder-dialog .actions .btn{width:100%;min-width:0;flex:none}@media(max-width:599px){.payment-reminder-dialog .actions{grid-template-columns:1fr}}
+
+/* Position homepage service icons and labels, overriding earlier absolute placement. */
+.home .service{position:relative;display:grid;grid-template-columns:112px minmax(0,1fr);align-items:center;justify-items:start;gap:12px;padding:16px 24px;text-align:left}.home .service-icon{position:static!important;left:auto!important;top:auto!important;width:112px!important;height:112px}.home .service>span:last-child{position:static!important;left:auto!important;top:auto!important;right:auto!important;width:100%;text-align:left}@media(max-width:1023px){.home .service{grid-template-columns:90px minmax(0,1fr);padding:16px 20px;gap:12px}.home .service-icon{width:90px!important;height:90px}.home .service>span:last-child{font-size:17px!important}}@media(max-width:599px){.home .service{grid-template-columns:72px minmax(0,1fr);height:140px;padding:12px 16px;gap:10px}.home .service-icon{width:72px!important;height:72px}.home .service>span:last-child{font-size:16px!important;line-height:22px!important}}..home .service-icon img{width:100%!important;height:100%!important;object-fit:contain!important;object-position:center!important}@media(max-width:599px){.home .service-icon img{width:64px!important;height:64px!important}}
+.home .service{position:relative;display:grid;grid-template-columns:112px minmax(0,1fr);align-items:center;justify-items:start;gap:12px;padding:16px 24px;text-align:left}.home .service-icon{position:static!important;left:auto!important;top:auto!important;width:112px!important;height:112px}.home .service-icon img{width:100%!important;height:100%!important;object-fit:contain!important;object-position:center!important}.home .service>span:last-child{position:static!important;left:auto!important;top:auto!important;right:auto!important;width:100%;text-align:left}@media(max-width:1023px){.home .service{grid-template-columns:90px minmax(0,1fr);padding:16px 20px;gap:12px}.home .service-icon{width:90px!important;height:90px}.home .service>span:last-child{font-size:17px!important}}@media(max-width:599px){.home .service{grid-template-columns:72px 1fr!important;justify-content:center;justify-items:center;align-content:center;text-align:center;padding:16px 24px;gap:12px}.home .service-icon{width:64px!important;height:64px}.home .service-icon img{width:64px!important;height:64px!important}.home .service>span:last-child{width:auto;text-align:center;font-size:16px!important;line-height:22px!important}}
+/* Set the service-card icon and label dimensions for narrow screens. */
+@media(max-width:599px){.home .service{display:flex!important;grid-template-columns:none!important;flex-direction:row;align-items:center!important;justify-content:center!important;justify-items:initial!important;align-content:center!important;text-align:left!important;padding:16px 20px!important;gap:12px!important}.home .service-icon{flex:0 0 64px!important;width:64px!important;height:64px!important}.home .service-icon img{width:64px!important;height:64px!important}.home .service>span:last-child{width:auto!important;min-width:0;max-width:160px;text-align:left!important;font-size:16px!important;line-height:22px!important}}
+@media(max-width:599px){.home .service{display:grid!important;grid-template-columns:64px 100px!important;align-items:center!important;justify-content:center!important;justify-items:start!important;align-content:center!important;text-align:left!important;gap:12px!important;padding:16px 20px!important}.home .service-icon{align-self:center!important;justify-self:center!important;width:64px!important;height:64px!important}.home .service-icon img{align-self:center!important;justify-self:center!important}.home .service>span:last-child{align-self:center!important;justify-self:start!important;width:100px!important;max-width:100px!important;text-align:left!important;font-size:16px!important;line-height:22px!important}}
+/* Horizontal booking progress */
+.has-horizontal-progress .columns{grid-template-columns:minmax(0,1fr);gap:16px}
+.has-horizontal-progress .sidebar[aria-label="Booking progress"]{display:grid;grid-template-columns:max-content 1fr;align-items:center;column-gap:16px;row-gap:6px;padding:14px 18px}
+.has-horizontal-progress .sidebar[aria-label="Booking progress"]>.caption{grid-column:1;grid-row:1}
+.has-horizontal-progress .sidebar[aria-label="Booking progress"]>h2{grid-column:1;grid-row:2;white-space:nowrap}
+.has-horizontal-progress .sidebar[aria-label="Booking progress"]>ol{grid-column:2;grid-row:1 / span 2;display:grid;grid-template-columns:repeat(var(--step-count,4),minmax(0,1fr));gap:0;position:relative;min-width:0;margin:0;padding:10px 0 0;border:0;overflow:visible}
+/* Draw the base and completed progress tracks beneath the step markers. */
+.has-horizontal-progress .horizontal-progress-list:before,.has-horizontal-progress .horizontal-progress-list:after{content:"";position:absolute;left:var(--track-inset,12.5%);top:32px;height:4px;border-radius:999px;z-index:0}
+.has-horizontal-progress .horizontal-progress-list:before{right:var(--track-inset,12.5%);background:#d4e0eb}
+.has-horizontal-progress .horizontal-progress-list:after{width:var(--progress-fill-width,0%);background:#36835b;transition:width 550ms cubic-bezier(.2,.75,.25,1)}
+.has-horizontal-progress .sidebar .step{position:relative;z-index:1;display:grid;grid-template-rows:44px auto;justify-items:center;align-content:start;gap:8px;min-width:0;min-height:100px;padding:0 6px;border:0;border-radius:0;background:transparent;text-align:center;font-size:13px;line-height:18px}
+.has-horizontal-progress .sidebar .step.current{padding:0;border:0;background:transparent}
+.has-horizontal-progress .sidebar .step>div{min-width:0;max-width:100%;color:var(--heading);overflow-wrap:anywhere}
+.has-horizontal-progress .sidebar .step small{margin-top:3px;color:var(--muted);font-size:10px;line-height:14px;font-weight:600;letter-spacing:.02em}
+.has-horizontal-progress .sidebar .step.done small{color:#165f3a}
+.has-horizontal-progress .sidebar .step.current>div,.has-horizontal-progress .sidebar .step.current small{color:#185d9d;font-weight:700}
+/* Style the numbered icon markers for upcoming, complete, and current steps. */
+.has-horizontal-progress .progress-marker{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;gap:3px;width:44px;height:44px;border:2px solid #c3cfdb;border-radius:50%;background:white;color:#596b7d;transition:background-color 250ms ease,border-color 250ms ease,color 250ms ease,transform 250ms ease}
+.has-horizontal-progress .progress-marker .number{width:auto;flex:none;text-align:center;font-size:11px;line-height:1;font-weight:700}
+.has-horizontal-progress .progress-marker .icon{width:15px;height:15px}
+.has-horizontal-progress .step.done .progress-marker{border-color:#36835b;background:#e8f5ed;color:#165f3a}
+.has-horizontal-progress .step.current .progress-marker{border-color:#266fab;background:#266fab;color:white;transform:scale(1.08)}
+.has-horizontal-progress .step.current .progress-marker .icon{filter:brightness(0) invert(1)}
+/* Fit the progress tracker to narrow viewports and respect reduced-motion preferences. */
+@media(max-width:700px){.has-horizontal-progress .sidebar[aria-label="Booking progress"]{grid-template-columns:1fr;padding:12px}.has-horizontal-progress .sidebar[aria-label="Booking progress"]>.caption,.has-horizontal-progress .sidebar[aria-label="Booking progress"]>h2,.has-horizontal-progress .sidebar[aria-label="Booking progress"]>ol{grid-column:1;grid-row:auto}.has-horizontal-progress .sidebar[aria-label="Booking progress"]>ol{grid-template-columns:repeat(var(--step-count,4),minmax(0,1fr))}.has-horizontal-progress .sidebar .step{padding:0 2px;font-size:11px;line-height:15px}.has-horizontal-progress .sidebar .step.current{padding:0}.has-horizontal-progress .sidebar .step small{font-size:9px;line-height:12px}.has-horizontal-progress .progress-marker{width:38px;height:38px}.has-horizontal-progress .progress-marker .icon{width:13px;height:13px}.has-horizontal-progress .horizontal-progress-list:before,.has-horizontal-progress .horizontal-progress-list:after{top:29px}}
+@media(prefers-reduced-motion:reduce){.has-horizontal-progress .horizontal-progress-list:after,.has-horizontal-progress .progress-marker{transition:none}}
+
+
+/* Simulated merchant payment screen */
+/* Style the simulated checkout, provider previews, and receipt. */
+.demo-notice{display:flex;align-items:center;gap:12px;margin:0 0 20px;padding:14px 18px;border:1px solid #e7b85b;border-left:5px solid #c87a08;border-radius:10px;background:#fff8e8;color:#633900}.demo-notice strong,.demo-pill{white-space:nowrap;font-size:12px;letter-spacing:.06em;font-weight:800}.merchant-grid{grid-template-columns:minmax(0,1.35fr) minmax(290px,.75fr);align-items:start;gap:20px}.merchant-channel-panel,.merchant-summary{min-width:0}.merchant-channel-tabs{display:flex;flex-wrap:wrap;margin:4px 0 16px}.merchant-channel-tabs button{flex:1 1 150px}.merchant-provider-nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.merchant-provider-choice{min-width:92px;min-height:44px;padding:8px 14px}.merchant-provider-choice[aria-pressed="true"]{border:2px solid var(--blue);background:#eaf2fb;color:var(--navy)}.merchant-provider-surface{min-width:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+/* Use common panel markup with provider-specific demo colors and instructions. */
+.merchant-brand-row{display:flex;align-items:center;gap:12px;padding:18px 20px;border-bottom:1px solid var(--line);background:#f7f9fc}.merchant-brand-row .caption{font-size:11px;letter-spacing:.08em}.merchant-brand-row h3{font-size:20px}.merchant-brand-mark{width:48px;height:48px;display:grid;place-items:center;flex:none;border-radius:14px;background:#0878f9;color:white;font-size:19px;font-weight:800}.merchant-brand-row .demo-pill{margin-left:auto}.demo-pill{display:inline-flex;align-items:center;justify-content:center;padding:6px 9px;border-radius:999px;background:#fff0d1;color:#874c00}.merchant-provider-surface>p,.merchant-provider-instructions{margin:14px 18px 0}.merchant-provider-surface>p{font-weight:700;color:var(--heading)}.merchant-provider-instructions{padding:12px 14px;border-radius:8px;background:#f3f7fb;color:var(--muted);font-size:14px}.provider-maya .merchant-brand-mark{background:#00a86b}.provider-bpi .merchant-brand-mark{background:#c8202f}.provider-bdo .merchant-brand-mark{background:#003d7c}.provider-unionbank .merchant-brand-mark{background:#bb2025}.provider-qrph .merchant-brand-mark{background:#59369b}.merchant-qr-preview{display:flex;align-items:center;gap:14px;margin:14px 18px 0;padding:12px;border:1px dashed #9d8bc4;border-radius:10px;background:#faf8ff;color:#59369b;font-size:11px;font-weight:800;letter-spacing:.06em}.demo-qr-art{width:112px;height:112px;flex:none;border:8px solid white;outline:1px solid #ded7ed;background-color:#fff;background-image:repeating-linear-gradient(0deg,#37215f 0 5px,transparent 5px 10px),repeating-linear-gradient(90deg,transparent 0 4px,#37215f 4px 8px,transparent 8px 13px);background-blend-mode:multiply;opacity:.72}
+/* Present simulated transaction values and status in a responsive grid. */
+.merchant-transaction-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px;margin:16px 18px 18px}.merchant-transaction-grid>div{min-width:0;padding:10px 0;border-bottom:1px solid #e7edf3}.merchant-transaction-grid dt{margin-bottom:3px;color:var(--muted);font-size:12px;font-weight:700}.merchant-transaction-grid dd{color:var(--heading);font-size:14px;font-weight:700;overflow-wrap:anywhere}.merchant-transaction-grid dd small{font-size:11px;line-height:16px;color:var(--muted);font-weight:500}.merchant-status{display:inline-block;padding:4px 8px;border-radius:999px;background:#fff0d1;color:#874c00;font-size:11px;letter-spacing:.03em}.merchant-status.paid{background:#e8f5ed;color:#165f3a}.merchant-actions{margin-top:16px}.merchant-actions .btn{flex:1 1 220px}.merchant-summary{position:sticky;top:16px}.merchant-summary .amount-row{max-width:none;grid-template-columns:minmax(0,1fr) auto;gap:12px}.merchant-summary .amount-row strong{text-align:right;overflow-wrap:anywhere}.merchant-summary .payment-warning{min-height:0;line-height:1.6}.merchant .footnote{margin-top:12px}
+/* Style the receipt shown after the demo confirmation. */
+.merchant-receipt{max-width:900px;margin:0 auto;padding:24px}.receipt-heading{display:flex;align-items:center;gap:16px;padding-bottom:20px;border-bottom:1px solid var(--line)}.receipt-heading h2{margin:2px 0}.receipt-heading .demo-pill{margin-left:auto}.receipt-check{width:54px;height:54px;display:grid;place-items:center;flex:none;border-radius:50%;background:#e8f5ed;color:#165f3a;font-size:28px;font-weight:800}.receipt-details{margin:12px 0 18px}.receipt-disclaimer{padding:14px;border-left:4px solid #c87a08;border-radius:6px;background:#fff8e8;font-size:14px}.merchant-receipt .actions{justify-content:flex-end;margin-top:18px}.merchant-receipt[hidden],.merchant-qr-preview[hidden]{display:none}
+/* Move the order summary above the payment channels when the columns collapse. */
+@media(max-width:850px){.merchant-grid{grid-template-columns:minmax(0,1fr)}.merchant-summary{position:static}.merchant-summary{grid-row:1}}
+/* Stack the merchant controls, transaction details, and receipt actions on phones. */
+@media(max-width:599px){.demo-notice{align-items:flex-start;flex-direction:column;gap:4px;padding:12px}.merchant-channel-tabs button{flex-basis:100%}.merchant-transaction-grid{grid-template-columns:minmax(0,1fr);margin:12px}.merchant-brand-row{padding:14px}.merchant-provider-surface>p,.merchant-provider-instructions,.merchant-qr-preview{margin-left:12px;margin-right:12px}.merchant-actions{flex-direction:column}.merchant-actions .btn{width:100%}.merchant-receipt{padding:18px}.receipt-heading{align-items:flex-start;flex-wrap:wrap}.receipt-heading .demo-pill{margin-left:70px}.receipt-details{margin-top:10px}.merchant-receipt .actions .btn{width:100%}}
+
+/* Keep native dialogs and short landscape screens usable while content scrolls. */
+@media screen {
+  .payment-reminder-dialog {
+    max-block-size: calc(100dvh - 32px);
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+
+  .modal-page {
+    min-block-size: 100dvh;
+  }
+}
+
+@media screen and (max-height: 600px) {
+  .merchant-summary {
+    position: static;
+  }
+}
+
+@media screen and (max-width: 1024px) {
+  /* Enlarge compact actions and keep form text at a readable size. */
+  .field > :is(input, select, textarea),
+  .field > .dob > summary,
+  .dob-grid select,
+  .oca-nav input,
+  .calendar-picker > summary,
+  .calendar-picker .day {
+    font-size: 16px;
+  }
+
+  .calendar-picker > summary span:last-child {
+    font-size: inherit;
+  }
+
+  .dob-grid select {
+    min-block-size: 44px;
+    min-inline-size: 0;
+  }
+
+  header:has(> .mobile-menu) {
+    position: relative;
+  }
+
+  .mobile-menu > summary {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: 44px;
+    min-inline-size: 44px;
+    top: 20px;
+    font-size: 16px;
+  }
+
+  .mobile-menu .navigation a:nth-child(n) {
+    justify-content: flex-start;
+    min-block-size: 44px;
+    height: auto;
+    padding-block: 8px;
+  }
+
+  .gateway .check.strong,
+  .management .check.strong {
+    align-items: center;
+    min-block-size: 44px;
+    padding-block: 8px;
+  }
+
+  .edit,
+  .static-preview > summary,
+  .static-preview a,
+  .contact-card a,
+  .requirement-category a {
+    display: flex;
+    align-items: center;
+    min-block-size: 44px;
+    min-inline-size: 44px;
+    max-inline-size: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  .static-preview > summary {
+    display: list-item;
+    align-content: center;
+    font-size: 16px;
+    cursor: pointer;
+  }
+
+  .static-preview .help {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 8px;
+  }
+
+  .contact-card a {
+    padding-block: 8px;
+  }
+
+  .oca-nav a,
+  .oca-nav input,
+  .developer-testing-banner button {
+    min-block-size: 44px;
+  }
+
+  .oca-nav input {
+    max-inline-size: 100%;
+  }
+
+  .applicant-review-row p,
+  .merchant-transaction-grid dd {
+    overflow-wrap: anywhere;
+  }
+}
+
+@media screen and (max-width: 768px) {
+  /* Give the navigation and date of birth controls enough room to wrap. */
+  .mobile-menu .navigation {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px 12px;
+  }
+
+  .field:has(> .dob) {
+    grid-column: 1 / -1;
+  }
+
+  .dob-grid {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .has-horizontal-progress .columns {
+    display: grid;
+  }
+
+  .has-horizontal-progress .sidebar .step {
+    font-size: 12px;
+  }
+
+  .has-horizontal-progress .sidebar .step small {
+    font-size: 11px;
+    line-height: 1.35;
+  }
+}
+
+@media screen and (max-width: 480px) {
+  .page {
+    --page-gutter: 16px;
+    --panel-gutter: 14px;
+    --section-gutter: 12px;
+    padding-inline: var(--page-gutter);
+  }
+
+  .page .panel {
+    padding-inline: var(--panel-gutter);
+  }
+
+  .page .panel .chunk {
+    padding-inline: var(--section-gutter);
+  }
+
+  .mobile-menu > summary {
+    right: 16px;
+  }
+
+  .mobile-menu .navigation {
+    grid-template-columns: minmax(0, 1fr);
+    padding-inline: 16px;
+  }
+
+  header:has(> .mobile-menu) > .agency {
+    padding-inline: 16px;
+  }
+
+  .dob-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Keep all seven calendar columns tappable by extending beyond the form padding. */
+  #date-time .calendar {
+    margin-inline: calc(1px - var(--page-gutter) - var(--panel-gutter) - var(--section-gutter));
+    padding-inline: 0;
+    border-inline: 0;
+    background: white;
+  }
+
+  #date-time .calendar > h2,
+  #date-time .legend {
+    margin-inline: var(--page-gutter);
+  }
+
+  #date-time .days {
+    max-inline-size: 392px;
+    margin-inline: auto;
+    gap: 1px;
+  }
+
+  #date-time .day {
+    min-block-size: 44px;
+  }
+
+  /* Keep status labels readable by laying the steps out in two rows. */
+  .has-horizontal-progress .sidebar[aria-label="Booking progress"] > ol {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 8px;
+  }
+
+  .has-horizontal-progress .horizontal-progress-list::before,
+  .has-horizontal-progress .horizontal-progress-list::after {
+    content: none;
+  }
+
+  .has-horizontal-progress .sidebar .step {
+    grid-template-columns: 38px minmax(0, 1fr);
+    grid-template-rows: auto;
+    min-height: 44px;
+    align-content: center;
+    align-items: center;
+    justify-items: start;
+    gap: 8px;
+    text-align: left;
+  }
+
+  .channel-tabs .btn {
+    font-size: 14px;
+  }
+
+  .developer-testing-banner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .modal-page {
+    padding-inline: 16px;
+  }
+}
+
+/* Header layout with the mobile Menu button (tablet and phone).
+   The Menu button stays absolutely positioned so the dropdown keeps its place in
+   the page flow, but the navy bar now reserves exactly the button's width plus a gap,
+   the title wraps instead of running under the button, and the button is centred on
+   the bar's measured height (--agency-block-size is kept in sync by common.js). */
+@media screen and (max-width: 1023px) {
+  header:has(> .mobile-menu) {
+    --menu-edge: 32px;      /* matches the bar's left/right padding */
+    --menu-width: 104px;    /* fixed button width so the reserved space is exact */
+    --menu-gap: 16px;       /* space between the title and the button */
+    position: relative;
+  }
+
+  header:has(> .mobile-menu) > .agency {
+    padding-inline: var(--menu-edge) calc(var(--menu-edge) + var(--menu-width) + var(--menu-gap));
+    align-items: center;
+  }
+
+  header:has(> .mobile-menu) > .agency > div:last-child {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding-right: 0;
+    overflow-wrap: break-word;
+  }
+
+  header:has(> .mobile-menu) > .mobile-menu > summary {
+    box-sizing: border-box;
+    inline-size: var(--menu-width);
+    min-block-size: 44px;
+    padding: 8px 12px;
+    right: var(--menu-edge);
+    top: calc(var(--agency-block-size, 92px) / 2);
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    white-space: nowrap;
+    font-size: 16px;
+    cursor: pointer;
+  }
+
+  header:has(> .mobile-menu) > .mobile-menu > summary::-webkit-details-marker {
+    display: none;
+  }
+}
+
+@media screen and (max-width: 599px) {
+  header:has(> .mobile-menu) {
+    --menu-edge: 24px;
+    --menu-width: 96px;
+    --menu-gap: 12px;
+  }
+
+  header:has(> .mobile-menu) > .agency {
+    gap: 12px;
+    min-height: 76px;
+    padding-block: 12px;
+  }
+
+  /* Slightly smaller seal so the title column gets more room. */
+  header:has(> .mobile-menu) > .agency > .seal-slot {
+    width: 44px;
+    height: 44px;
+  }
+
+  header:has(> .mobile-menu) > .agency > .seal-slot img {
+    width: 42px;
+    height: 38px;
+  }
+
+  header:has(> .mobile-menu) > .agency .republic {
+    line-height: 15px;
+    margin-bottom: 2px;
+  }
+
+  header:has(> .mobile-menu) > .mobile-menu > summary {
+    top: calc(var(--agency-block-size, 76px) / 2);
+    padding: 8px 10px;
+  }
+}
+
+@media screen and (max-width: 480px) {
+  header:has(> .mobile-menu) {
+    --menu-edge: 16px;
+    --menu-width: 84px;
+    --menu-gap: 12px;
+  }
+
+  header:has(> .mobile-menu) > .agency {
+    gap: 10px;
+  }
+
+  header:has(> .mobile-menu) > .mobile-menu > summary {
+    font-size: 15px;
+    padding-inline: 8px;
+  }
+}
+
+@media screen and (max-width: 400px) {
+  header:has(> .mobile-menu) {
+    --menu-width: 80px;
+    --menu-gap: 10px;
+  }
+
+  header:has(> .mobile-menu) > .agency > .seal-slot {
+    width: 40px;
+    height: 40px;
+  }
+
+  header:has(> .mobile-menu) > .agency > .seal-slot img {
+    width: 38px;
+    height: 34px;
+  }
+
+  header:has(> .mobile-menu) > .agency .system {
+    font-size: 13px;
+    line-height: 18px;
+  }
+}
+
+@media screen and (max-width: 359px) {
+  header:has(> .mobile-menu) {
+    --menu-edge: 12px;
+    --menu-width: 76px;
+    --menu-gap: 8px;
+  }
+
+  header:has(> .mobile-menu) > .agency {
+    gap: 8px;
+  }
+
+  header:has(> .mobile-menu) > .mobile-menu > summary {
+    font-size: 14px;
+    padding-inline: 6px;
+    gap: 4px;
+  }
+}
+
+/* Gateway buttons: the "View Full Terms & Conditions" link uses the same secondary
+   style as the Start Individual / Start Group buttons (white, 2px blue border, blue
+   text and icons, 8px radius, 56px tall, 16px/600). All three share the hover lift. */
+.gateway .terms-link {
+  align-self: start;
+  justify-self: start;
+  width: auto;
+  min-width: 350px;
+  height: 56px;
+  padding: 12px 24px;
+  font-size: 16px;
+}
+
+.gateway .terms-link,
+.gateway .type-buttons .btn {
+  transition: background-color .15s ease, box-shadow .15s ease, transform .15s ease;
+}
+
+.gateway .terms-link:hover,
+.gateway .type-buttons .btn:hover {
+  background: #e4f0ff;
+  box-shadow: 0 4px 12px rgba(16, 58, 103, .15);
+  transform: translateY(-1px);
+}
+
+.gateway .terms-link:active,
+.gateway .type-buttons .btn:active {
+  transform: translateY(0);
+  box-shadow: none;
+}
+
+.gateway .terms-link:focus-visible,
+.gateway .type-buttons .btn:focus-visible {
+  outline: 3px solid #266fab;
+  outline-offset: 3px;
+}
+
+.gateway .terms-link .terms-arrow {
+  transition: transform .15s ease;
+}
+
+.gateway .terms-link:hover .terms-arrow {
+  transform: translateX(3px);
+}
+
+/* Follow the Start buttons' smaller text on tablets and full width on phones. */
+@media screen and (max-width: 1023px) {
+  .gateway .terms-link {
+    font-size: 14px;
+  }
+}
+
+@media screen and (max-width: 599px) {
+  .gateway .terms-link {
+    width: 100%;
+    min-width: 0;
+    height: auto;
+    min-height: 56px;
+    justify-self: stretch;
+    padding-inline: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gateway .terms-link,
+  .gateway .type-buttons .btn,
+  .gateway .terms-link .terms-arrow {
+    transition: none;
+  }
+
+  .gateway .terms-link:hover,
+  .gateway .type-buttons .btn:hover,
+  .gateway .terms-link:hover .terms-arrow {
+    transform: none;
+  }
+}
