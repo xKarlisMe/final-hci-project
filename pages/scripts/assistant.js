@@ -222,8 +222,14 @@
     const digits = text.match(/\b(\d{1,2})\b/);
     const stepMatch = text.match(/\bstep (\d|one|two|three|four)\b/);
     if (stepMatch) entities.step = Number(stepMatch[1]) || NUMBER_WORDS[stepMatch[1]];
-    const dayMatch = text.match(/\b(?:nov(?:ember)?\s+)?(\d{1,2})(?:st|nd|rd|th)?(?:\s+(?:of\s+)?nov(?:ember)?)?\b/);
-    if (dayMatch && /\bnov|\b\d{1,2}(st|nd|rd|th)\b|\bon the \d/.test(text)) entities.day = Number(dayMatch[1]);
+    // "January 5", "5 January" or "5th of January" set day and month; "the 5th" sets only the day.
+    const monthPattern = '(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*';
+    const monthFirst = text.match(new RegExp(`\\b${monthPattern}\\s+(\\d{1,2})(?:st|nd|rd|th)?\\b`));
+    const dayFirst = text.match(new RegExp(`\\b(\\d{1,2})(?:st|nd|rd|th)?\\s+(?:of\\s+)?${monthPattern}\\b`));
+    const dayMatch = text.match(/\b(\d{1,2})(?:st|nd|rd|th)\b|\bon the (\d{1,2})\b/);
+    if (monthFirst) Object.assign(entities, { month: monthFirst[1], day: Number(monthFirst[2]) });
+    else if (dayFirst) Object.assign(entities, { month: dayFirst[2], day: Number(dayFirst[1]) });
+    else if (dayMatch) entities.day = Number(dayMatch[1] || dayMatch[2]);
     if (!entities.step && !entities.day) {
       if (digits) entities.count = Number(digits[1]);
       else if (numberWord) entities.count = NUMBER_WORDS[numberWord];
@@ -686,7 +692,7 @@
     }
     const first = days[0];
     return {
-      text: `${days.length} dates are open this month. The earliest is ${first.label}. Every date below has the same time slots; pick whichever suits you.`,
+      text: `${days.length} dates are open in the calendar. The earliest is ${first.label}. Every date below has the same time slots; pick whichever suits you.`,
       blocks: [{ type: 'chips', label: 'Available dates', items: days.slice(0, 8).map((day) => ({ label: day.label.replace(/, \d{4}$/, ''), run: () => pickFromChip(day) })) }],
       chips: ['Pick the earliest date'],
       why: 'I read the green (available) days from the calendar on this screen and listed them in date order. Suggestions are the same for everyone and do not use any personal details.',
@@ -696,10 +702,12 @@
   function pickDateResponse(entities) {
     const days = availableDays();
     if (!days.length) return datesResponse(entities);
-    const day = entities.day ? days.find((item) => item.day === entities.day) : days[0];
+    const day = entities.day
+      ? days.find((item) => item.day === entities.day && (!entities.month || item.label.toLowerCase().startsWith(entities.month)))
+      : days[0];
     if (!day) {
       return {
-        text: `November ${entities.day} is not available (fully booked or closed). These dates are open:`,
+        text: `Day ${entities.day} is not available (fully booked or closed). These dates are open:`,
         blocks: [{ type: 'chips', label: 'Available dates', items: days.slice(0, 8).map((item) => ({ label: item.label.replace(/, \d{4}$/, ''), run: () => pickFromChip(item) })) }],
         tone: 'error',
         why: 'The day you asked for is not marked available in the calendar.',
@@ -1473,7 +1481,7 @@
       cards.push({
         id: `${page}:earliest`,
         title: `Earliest available: ${days[0].label}`,
-        body: `${days.length} dates are open this month. I can select the earliest date and first time slot for you, or show all the dates.`,
+        body: `${days.length} dates are open in the calendar. I can select the earliest date and first time slot for you, or show all the dates.`,
         actions: [
           { label: 'Pick it for me', primary: true, run: () => { openPanel(); addUserMessage('Pick the earliest date'); addAiMessage(proposeDate(days[0], true)); } },
           { label: 'See all dates', run: () => submit('Show available dates') },

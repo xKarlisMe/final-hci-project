@@ -588,6 +588,86 @@
     });
   }
 
+  // Philippine holidays with fixed dates (month-day). Consular offices are shown as closed on these days.
+  const closedHolidays = new Set(['1-1', '4-9', '5-1', '6-12', '8-21', '11-1', '11-2', '11-30', '12-8', '12-24', '12-25', '12-30', '12-31']);
+  const calendarMonths = 3;
+
+  // Midnight tomorrow: the earliest day that can be booked.
+  function firstBookableDate() {
+    const now = new Date();
+    return new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+  }
+
+  // Replace the sample month in the page with the current month and the next two. Past days, weekends and
+  // fixed holidays are closed. Which open days are "fully booked" is sample data, the same for every user.
+  function buildCalendar() {
+    const calendar = document.querySelector('.calendar-picker .calendar');
+    const sample = calendar?.querySelector('.days');
+    const title = calendar?.querySelector('h2');
+    if (!sample || !title) return;
+    const earliest = firstBookableDate();
+    const now = new Date();
+    const weekdays = [...sample.querySelectorAll('.weekday')];
+    const months = [];
+    for (let offset = 0; months.length < calendarMonths; offset++) {
+      const first = new Date(now.getFullYear(), now.getMonth() + offset, 1);
+      const monthName = new Intl.DateTimeFormat('en-US', { month: 'long' }).format(first);
+      const grid = document.createElement('div');
+      grid.className = 'days';
+      grid.append(...weekdays.map((item) => item.cloneNode(true)));
+      const dayCount = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+      for (let number = 1; number <= dayCount; number++) {
+        const date = new Date(first.getFullYear(), first.getMonth(), number);
+        const closed = date < earliest || [0, 6].includes(date.getDay()) || closedHolidays.has(`${first.getMonth() + 1}-${number}`);
+        const state = closed ? 'closed' : (number * 5 + first.getMonth()) % 6 === 0 ? 'booked' : 'available';
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = `day ${state}`;
+        button.disabled = state !== 'available';
+        button.setAttribute('aria-label', `${monthName} ${number}, ${first.getFullYear()}, ${state === 'booked' ? 'fully booked' : state}`);
+        if (number === 1) button.style.gridColumnStart = String(first.getDay() + 1);
+        const label = document.createElement('span');
+        label.textContent = number;
+        const mark = document.createElement('small');
+        mark.textContent = { available: '✓', booked: '×', closed: '–' }[state];
+        button.append(label, mark);
+        grid.append(button);
+      }
+      // Skip the current month when nothing in it can still be booked.
+      if (offset || grid.querySelector('.day.available')) months.push({ grid, name: `${monthName} ${first.getFullYear()}` });
+    }
+
+    // Every month stays in the page and only one is visible, so the assistant can read all open dates.
+    let shown = 0;
+    const nav = document.createElement('div');
+    nav.className = 'calendar-nav';
+    const [previous, next] = [['‹ Previous month', -1], ['Next month ›', 1]].map(([text, step]) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'btn secondary';
+      button.textContent = text;
+      button.addEventListener('click', () => showMonth(shown + step));
+      nav.append(button);
+      return button;
+    });
+    function showMonth(index) {
+      shown = Math.max(0, Math.min(months.length - 1, index));
+      months.forEach((month, position) => { month.grid.hidden = position !== shown; });
+      title.textContent = months[shown].name;
+      previous.disabled = shown === 0;
+      next.disabled = shown === months.length - 1;
+    }
+    title.setAttribute('aria-live', 'polite');
+    title.after(nav);
+    sample.replaceWith(...months.map((month) => month.grid));
+    showMonth(0);
+    // Open the picker on the month of the chosen date.
+    calendar.closest('.calendar-picker').addEventListener('toggle', (event) => {
+      const chosen = months.findIndex((month) => month.grid.querySelector('[aria-pressed="true"]'));
+      if (event.target.open && chosen >= 0) showMonth(chosen);
+    });
+  }
+
   // Apply a selected date to the calendar disclosure, its status text, and the matching available day.
   function updateDatePicker(picker, date) {
     if (!picker || !date) return;
@@ -629,6 +709,12 @@
     const picker = document.querySelector('.calendar-picker');
     const date = getStoredValue(getPageName(), 'appointment-date');
     if (!picker || !date) return;
+    // A draft saved earlier can hold a date that has passed or is no longer offered.
+    const stillOpen = [...picker.querySelectorAll('.day.available')].some((day) => day.getAttribute('aria-label') === `${date}, available`);
+    if (!stillOpen) {
+      storeValue(getPageName(), 'appointment-date', '');
+      return;
+    }
     updateDatePicker(picker, date);
     updateAppointmentTime(date);
     const next = document.querySelector('.actions button:disabled');
@@ -701,7 +787,7 @@
     return `₱${amount.toLocaleString('en-US')}`;
   }
 
-  // Calculate demo checkout fees from processing, applicant count, and the displayed convenience fee. Update the panel and return the amounts for checkout.
+  // Calculate demo checkout fees from processing, applicant count, and the ₱50 convenience fee per applicant. Update the panel and return the amounts for checkout.
   function updatePaymentSummary() {
     const summary = document.querySelector('.pay-summary');
     if (!summary) return null;
@@ -716,10 +802,11 @@
     const convenienceRow = feeRows.find((row) => row.querySelector('span')?.textContent.includes('Convenience fee'));
     const totalRow = summary.querySelector('.amount-row.total');
     const feePerApplicant = processing === 'expedited' ? 1200 : 950;
-    const convenienceFee = Number.parseInt(convenienceRow?.querySelector('strong')?.textContent.replace(/\D/g, ''), 10) || 0;
+    const convenienceFee = 50 * applicants;
     const total = feePerApplicant * applicants + convenienceFee;
 
     if (feeRow) feeRow.querySelector('strong').textContent = formatPeso(feePerApplicant);
+    if (convenienceRow) convenienceRow.querySelector('strong').textContent = formatPeso(convenienceFee);
     if (totalRow) totalRow.querySelector('strong').textContent = formatPeso(total);
     const selectedLabel = summary.querySelector('.selected-processing strong');
     if (selectedLabel) selectedLabel.textContent = `${processing === 'expedited' ? 'Expedited' : 'Regular'} processing`;
@@ -2046,7 +2133,9 @@
 
   // Find the field container that should display a control's validation message.
   function getMessageTarget(control) {
-    return control.closest('.field, .check, fieldset') || control.parentElement;
+    // Birth date messages go below the picker button, because the picker itself is usually closed.
+    const birthdateField = control.closest('details.dob')?.closest('.field');
+    return birthdateField || control.closest('.field, .check, fieldset') || control.parentElement;
   }
 
   // Show a validation alert next to the control and mark the affected control or radio group invalid.
@@ -2062,10 +2151,19 @@
     }
     note.textContent = message;
     getGroup(control).forEach((item) => item.setAttribute('aria-invalid', 'true'));
+    // The birth date selects are inside a closed disclosure, so mark the visible button too.
+    control.closest('details.dob')?.querySelector('summary')?.setAttribute('aria-invalid', 'true');
   }
 
   // Remove the control's validation alert and reset the invalid state for its group.
   function clearMessage(control) {
+    // Month, day and year share one message, so keep it until all three are chosen.
+    const birthdate = control.closest('details.dob');
+    if (birthdate) {
+      control.removeAttribute('aria-invalid');
+      if ([...birthdate.querySelectorAll('select')].some((item) => !item.checkValidity()) && !isDeveloperTestingMode()) return;
+      birthdate.querySelector('summary')?.removeAttribute('aria-invalid');
+    }
     const target = getMessageTarget(control);
     target?.querySelector(`:scope > .${errorClass}`)?.remove();
     getGroup(control).forEach((item) => item.removeAttribute('aria-invalid'));
@@ -2103,9 +2201,11 @@
     } else if (control.type === 'tel' || /\b(phone|telephone|mobile|contact number)\b/.test(description)) {
       control.type = 'tel';
       control.inputMode = 'numeric';
-      control.pattern = '[0-9]{7,15}';
-      control.title = 'Enter 7 to 15 digits.';
-      control.dataset.characterRule = 'digits';
+      // Office telephones can be landlines; every other phone field takes a Philippine mobile number.
+      const landline = /\b(office|telephone)\b/.test(description);
+      control.pattern = landline ? '[0-9]{7,15}' : '09[0-9]{9}';
+      control.title = landline ? 'Enter 7 to 15 digits.' : 'Enter an 11-digit mobile number that starts with 09.';
+      control.dataset.characterRule = landline ? 'digits' : 'mobile';
     } else if (/\b(name|surname|contact person)\b/.test(description)) {
       control.inputMode = 'text';
       control.title = 'Use letters, spaces, apostrophes, periods, and hyphens only.';
@@ -2283,6 +2383,8 @@
 
     if (rule === 'digits') {
       filtered = filtered.replace(/\D/g, '').slice(0, 15);
+    } else if (rule === 'mobile') {
+      filtered = filtered.replace(/\D/g, '').slice(0, 11);
     } else if (rule === 'name') {
       filtered = filtered.replace(/[^\p{L}\p{M} .'-]/gu, '').replace(/\s{2,}/g, ' ');
     } else if (rule === 'appointment-code') {
@@ -2315,9 +2417,11 @@
       clearMessage(control);
       return false;
     }
-    const message = control.validity.valueMissing || !checked
-      ? 'Please complete this field before continuing.'
-      : control.validationMessage;
+    const message = control.closest('details.dob')
+      ? 'Please select a complete date of birth.'
+      : control.validity.valueMissing || !checked
+        ? 'Please complete this field before continuing.'
+        : control.validity.patternMismatch ? control.title : control.validationMessage;
     setMessage(control, message);
     return false;
   }
@@ -2344,6 +2448,9 @@
       if (!firstInvalid) firstInvalid = picker.querySelector('summary');
     }
     if (firstInvalid) {
+      // Fields inside a closed birth date picker cannot be focused or scrolled to; use its button instead.
+      const closedBirthdate = firstInvalid.closest('details.dob:not([open])');
+      if (closedBirthdate) firstInvalid = closedBirthdate.querySelector('summary');
       firstInvalid.focus();
       firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return false;
@@ -2699,7 +2806,7 @@
     loadStudyRecorder();
     // Install styles for dynamically added validation, normalization, and local testing indicators.
     const styles = document.createElement('style');
-    styles.textContent = 'input[type="text"],input[type="email"],input[type="tel"],input[type="search"],textarea{text-transform:uppercase}[hidden]{display:none!important}.field-error{display:block;color:#9a3412;font-size:13px;line-height:20px;margin-top:4px}.required-marker{color:#9a3412}.field [aria-invalid="true"],.check [aria-invalid="true"]{outline:2px solid #be2338;outline-offset:2px;border:2px solid #be2338!important}.field [aria-invalid="true"]:focus-visible,.check [aria-invalid="true"]:focus-visible{outline:3px solid #266fab;outline-offset:3px;border:2px solid #be2338!important}.developer-testing-banner{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 20px;padding:14px 18px;border:2px solid #a15c00;border-radius:8px;background:#fff4d6;color:#633900;font-weight:700}.developer-testing-banner button{padding:8px 12px;border:1px solid #633900;border-radius:6px;background:white;color:#633900;font:inherit;cursor:pointer}';
+    styles.textContent = 'input[type="text"],input[type="email"],input[type="tel"],input[type="search"],textarea{text-transform:uppercase}[hidden]{display:none!important}.field-error{display:block;color:#9a3412;font-size:13px;line-height:20px;margin-top:4px}.required-marker{color:#9a3412}.calendar-nav{display:flex;justify-content:space-between;gap:8px;margin:0 0 12px}.calendar-nav .btn{flex:1;min-height:44px;padding:8px 10px;font-size:14px}.field [aria-invalid="true"],.check [aria-invalid="true"]{outline:2px solid #be2338;outline-offset:2px;border:2px solid #be2338!important}.field [aria-invalid="true"]:focus-visible,.check [aria-invalid="true"]:focus-visible{outline:3px solid #266fab;outline-offset:3px;border:2px solid #be2338!important}.developer-testing-banner{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 20px;padding:14px 18px;border:2px solid #a15c00;border-radius:8px;background:#fff4d6;color:#633900;font-weight:700}.developer-testing-banner button{padding:8px 12px;border:1px solid #633900;border-radius:6px;background:white;color:#633900;font:inherit;cursor:pointer}';
     document.head.append(styles);
     // Create options and group fields before restoring drafts, then refresh dependent summaries and widgets.
     addChoices();
@@ -2716,6 +2823,7 @@
     updateProvinceFields();
     initializeBirthdates();
     updateSiteDetails();
+    buildCalendar();
     restoreDatePicker();
     updateReview();
     updateAppointmentDetails();
@@ -2772,10 +2880,13 @@
       lookupAction.type = 'button';
     }
 
-    // Clear a resolved validation alert when leaving a valid control.
+    // When the user leaves a control, clear a resolved validation alert or show a format problem.
     document.addEventListener('focusout', (event) => {
       const control = event.target;
-      if (control.matches(`${controls}[required]`) && control.checkValidity()) clearMessage(control);
+      if (!control.matches(`${controls}[required]`)) return;
+      if (control.checkValidity()) clearMessage(control);
+      // Report a wrong format (phone length, email without @) as soon as the user leaves the field.
+      else if (control.matches('input') && control.value) validate(control, true);
     });
 
     // Normalize and save live input, clearing any validation message once the field is valid.
