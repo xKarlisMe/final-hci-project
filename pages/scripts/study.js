@@ -180,16 +180,19 @@
   let lastClick = -100;
   document.addEventListener('click', (event) => {
     if (state.phase !== 'run' || !event.isTrusted || event.composedPath().includes(host)) return;
-    if (event.target.closest?.('[class^="ai-"],[class*=" ai-"]')) state.assistant = true;
+    const inAssistant = !!event.target.closest?.('[class^="ai-"],[class*=" ai-"]');
+    if (inAssistant) state.assistant = true;
     if (event.target.closest?.('select,option') || event.timeStamp - lastClick < 20) { save(); return; }
     lastClick = event.timeStamp;
     state.taps++; save();
     const pressed = event.target.closest?.('a,button');
-    if (!pressed || !/^(continue|view appointment details|confirm)/i.test(pressed.textContent.trim())) return;
-    // A press that leaves a visible message on the page is one rejected entry.
+    // The assistant's own Confirm button does not submit a form, so it is never a rejected entry.
+    if (inAssistant || !pressed || !/^(continue|view appointment details|confirm)/i.test(pressed.textContent.trim())) return;
+    // A press that leaves a visible message on the page is one rejected entry. Confirming a birth date checks only its own message.
+    const messages = pressed.matches('.dob-confirm') ? '.dob-reminder' : '.field-error,.dob-reminder,#lookup-alert-copy';
     setTimeout(() => {
       if (state.phase !== 'run') return;
-      const shown = [...document.querySelectorAll('.field-error,.dob-reminder,#lookup-alert-copy')].some((e) => e.textContent.trim() && e.getClientRects().length);
+      const shown = [...document.querySelectorAll(messages)].some((e) => e.textContent.trim() && e.getClientRects().length);
       if (shown) { state.input++; save(); }
     }, 350);
   }, true);
