@@ -2680,10 +2680,23 @@
     }
   }
 
+  // Load the usability study recorder only for a tab opened with ?study=1 (see pages/scripts/study.js).
+  function loadStudyRecorder() {
+    try {
+      if (new URLSearchParams(location.search).get('study') !== '1' && !sessionStorage.getItem('dfa-study-state')) return;
+    } catch {
+      return;
+    }
+    const script = document.createElement('script');
+    script.src = '../scripts/study.js';
+    document.head.append(script);
+  }
+
   // Initialize the current screen after its DOM is ready and register shared form and navigation handlers.
   function init() {
     // Booking pages need recorded Terms consent; stop here if the page is redirecting to the booking page.
     if (enforceTermsConsent()) return;
+    loadStudyRecorder();
     // Install styles for dynamically added validation, normalization, and local testing indicators.
     const styles = document.createElement('style');
     styles.textContent = 'input[type="text"],input[type="email"],input[type="tel"],input[type="search"],textarea{text-transform:uppercase}[hidden]{display:none!important}.field-error{display:block;color:#9a3412;font-size:13px;line-height:20px;margin-top:4px}.required-marker{color:#9a3412}.field [aria-invalid="true"],.check [aria-invalid="true"]{outline:2px solid #be2338;outline-offset:2px;border:2px solid #be2338!important}.field [aria-invalid="true"]:focus-visible,.check [aria-invalid="true"]:focus-visible{outline:3px solid #266fab;outline-offset:3px;border:2px solid #be2338!important}.developer-testing-banner{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 20px;padding:14px 18px;border:2px solid #a15c00;border-radius:8px;background:#fff4d6;color:#633900;font-weight:700}.developer-testing-banner button{padding:8px 12px;border:1px solid #633900;border-radius:6px;background:white;color:#633900;font:inherit;cursor:pointer}';
